@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DMS Confecciones</title>
+<meta name="description" content="Seguimiento de pedidos de DMS Confecciones">
+<meta name="theme-color" content="#F5D54C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DMS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Nunito';font-weight:400;font-display:swap;src:url(vendor/fonts/nunito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(vendor/fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(vendor/fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(vendor/fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Bangers';font-weight:400;font-display:swap;src:url(vendor/fonts/bangers-latin-400-normal.woff2) format('woff2')}
+
+/* COLORES DE MARCA: sacados de dmsconfecciones.cl (captura del 01-dic-2026). Se cambian solo aquí. */
+:root{
+  --ama:#F5D54C;  /* fondo */
+  --azu:#071176;  /* títulos */
+  --cel:#59BFF8;  /* botones y sombra de los títulos */
+  --ros:#EDBCDA;  /* rayo, selección */
+  --tur:#6BDDC7;  /* íconos del pie: avance listo */
+  --lim:#F6EC67;  /* amarillo claro */
+  --roj:#E65455;  /* rojo del logo */
+  --gri:#605F60;  /* gris del logo */
+  --bg:var(--ama); --card:#FFFFFF; --campo:#EEEEEE; --ink:#111111; --ink2:#3D3A2E; --ink3:#6B6654; --line:#000000; --suave:#D9D9D9;
+  --pri:var(--cel); --pri-d:var(--azu); --pri-l:#D6EEFD; --pri-on:var(--azu);
+  /* Paleta de estados, la misma de la planilla */
+  --ok:#0F5E3C; --ok-l:#BFF0E5; --cur:#5C4700; --cur-l:#F6EC67; --acc:#8A3A00; --acc-l:#FFD9B8; --atr:#8E1414; --atr-l:#F7B5B5; --cer:#3F3F3F; --cer-l:#E2E2E2;
+  --b:3px solid #000; --sh:5px 5px 0 #000; --sh-s:3px 3px 0 #000;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:'Nunito',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,.comic{font-family:'Bangers','Nunito',sans-serif;font-weight:400;color:var(--azu);letter-spacing:.03em}
+h1{font-size:38px;margin:0 0 6px;line-height:1.05;text-shadow:3px 2px 0 var(--cel)}
+h2{font-size:27px;margin:0 0 10px;line-height:1.1}
+h3{font-size:22px;margin:0 0 6px;line-height:1.15}
+p{margin:0 0 10px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:var(--b);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+svg.logo{width:40px;height:40px;flex:none;display:block}
+.brand-n{font-family:'Bangers',sans-serif;font-size:22px;letter-spacing:.04em;color:var(--azu);line-height:1}
+.brand-l{font-size:12px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-back{display:flex;align-items:center;gap:4px;border:0;background:none;padding:8px 6px 8px 0;color:var(--azu);font-weight:800;cursor:pointer}
+.top-title{font-family:'Bangers',sans-serif;font-size:24px;letter-spacing:.03em;color:var(--azu);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.demo-bar{background:#000;color:var(--ama);font-size:13px;padding:6px 16px;text-align:center;font-weight:700}
+.demo-bar button{border:0;background:none;color:#fff;text-decoration:underline;font-weight:800;cursor:pointer;padding:0 4px}
+.off-chip{font-size:12px;background:var(--lim);border:2px solid #000;padding:3px 9px;font-weight:800;white-space:nowrap}
+.card{background:var(--card);border:var(--b);box-shadow:var(--sh);padding:16px;margin:0 5px 18px 0}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+/* Tarjeta con barra de ventana, como en el sitio */
+.win{position:relative;padding-top:50px}
+.win::before{content:'✕  ☐  —';position:absolute;left:0;right:0;top:0;height:34px;border-bottom:var(--b);padding:3px 12px;font-weight:800;font-size:17px;letter-spacing:.12em;white-space:pre;line-height:26px}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.tiny{font-size:12px;color:var(--ink3);font-weight:600}
+.row{display:flex;align-items:center;gap:10px}
+.row.top-a{align-items:flex-start}
+.stack>*+*{margin-top:12px}
+.link{border:0;background:none;color:var(--azu);font-weight:800;cursor:pointer;padding:4px 0;font-size:14px;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:var(--b);box-shadow:4px 4px 0 #000;padding:10px 18px;font-family:'Bangers',sans-serif;font-size:21px;letter-spacing:.07em;cursor:pointer;background:var(--cel);color:var(--azu);min-height:48px;text-decoration:none;margin:0 4px 4px 0}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.full{width:calc(100% - 4px)}
+.btn.sec2{background:#fff}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--sh-s)}
+.btn.sm{min-height:38px;padding:5px 13px;font-size:17px;border-width:2.5px;box-shadow:var(--sh-s)}
+.danger{color:var(--atr)!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2.5px solid #000;background:#fff;padding:7px 13px;font-size:14px;font-weight:800;cursor:pointer;color:var(--ink);line-height:1.2}
+.chip.on{background:var(--ros);box-shadow:var(--sh-s)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;padding:1px 8px;background:var(--cer-l);color:var(--cer);white-space:nowrap}
+.tag.ok{background:var(--ok-l);color:var(--ok)}.tag.cur{background:var(--cur-l);color:var(--cur)}.tag.acc{background:var(--acc-l);color:var(--acc)}.tag.atr{background:var(--atr-l);color:var(--atr)}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--roj);border:2px solid #000;display:inline-block;flex:none}
+label.f{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
+label.f .opt{font-weight:600;color:var(--ink3)}
+.help{font-size:13px;color:var(--ink2);margin:-2px 0 8px}
+input.in,textarea.in,select.in{width:100%;border:2.5px solid #000;background:var(--campo);border-radius:0;padding:12px 13px;font-size:16px;outline:none;font-weight:600}
+input.in:focus,textarea.in:focus,select.in:focus{background:#fff;box-shadow:var(--sh-s)}
+textarea.in{min-height:84px;resize:vertical}
+.box{border:2.5px solid #000;padding:11px 13px;margin:10px 0;background:var(--pri-l)}
+.box.acc{background:var(--acc-l);color:var(--acc)}.box.cur{background:var(--cur-l);color:var(--cur)}
+.empty{text-align:center;color:var(--ink2);padding:28px 10px;font-weight:700}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:var(--b);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
+.nav-in{display:flex;width:100%;max-width:640px}
+.nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--ink3);padding:6px 0 4px;cursor:pointer;position:relative;border-bottom:4px solid transparent}
+.nav button.on{color:var(--azu);border-bottom-color:var(--cel)}
+.nav .bdg{position:absolute;top:0;left:calc(50% + 5px);background:var(--roj);color:#fff;border:2px solid #000;border-radius:99px;font-size:10px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 3px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 88px);transform:translateX(-50%);background:var(--azu);color:#fff;border:var(--b);box-shadow:var(--sh-s);padding:10px 16px;font-weight:800;z-index:100;max-width:90vw;font-size:14.5px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;border:var(--b);width:100%;max-width:560px;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
+.modal.win{padding-top:54px}
+@media (min-width:700px){.modal-bg{align-items:center}.modal{box-shadow:8px 8px 0 #000}}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:28px;font-weight:800;letter-spacing:.14em;text-align:center;background:var(--lim);border:var(--b);padding:12px}
+.auth{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 40px}
+.hero{position:relative;margin:0 0 22px;padding-right:120px;min-height:128px}
+.hero h1{font-size:46px}
+.hero svg.ovni{position:absolute;right:0;top:-6px;width:112px;height:auto}
+.hero svg.rayo{position:absolute;right:96px;bottom:-22px;width:38px;height:auto;transform:rotate(8deg)}
+.hero .brand-l{font-size:14px;margin-top:8px;white-space:normal}
+.tabs2{display:flex;border:var(--b);background:#fff;margin:0 0 6px}
+.tabs2 button{flex:1;border:0;background:none;padding:9px 6px;font-family:'Bangers',sans-serif;font-size:19px;letter-spacing:.05em;color:var(--ink2);cursor:pointer}
+.tabs2 button+button{border-left:var(--b)}
+.tabs2 button.on{background:var(--cel);color:var(--azu)}
+.err{color:var(--atr);background:var(--atr-l);border:2px solid #000;padding:8px 10px;font-weight:800;font-size:14px;margin-top:12px}
+.steps{display:flex;gap:6px;margin:16px 0}
+.steps i{flex:1;height:12px;border:2px solid #000;background:#fff}
+.steps i.on{background:var(--cel)}
+.consent{background:var(--campo);border:2.5px solid #000;padding:14px;font-size:14.5px;max-height:46vh;overflow:auto}
+.consent ul{padding-left:20px;margin:8px 0}.consent li{margin:6px 0}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:800}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--azu);flex:none}
+.titulo{position:relative;padding-right:54px}
+.titulo svg.rayo{position:absolute;right:6px;top:-4px;width:36px;height:auto;transform:rotate(10deg)}
+
+/* Línea de avance del pedido */
+.tl{list-style:none;margin:6px 0 0;padding:0}
+.tl li{display:flex;gap:12px;align-items:flex-start;position:relative;padding:0 0 14px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:3px;background:var(--suave)}
+.tl li:last-child::before{display:none}
+.tl li.done::before{background:#000}
+.tl .pt{width:25px;height:25px;border-radius:50%;border:2.5px solid var(--suave);background:#fff;flex:none;display:grid;place-items:center;z-index:1}
+.tl li.done .pt{background:var(--tur);border-color:#000;color:#000}
+.tl li.now .pt{border-color:#000;background:var(--lim);box-shadow:2px 2px 0 #000}
+.tl li.now .pt::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--azu)}
+.tl .pt svg{width:13px;height:13px;stroke-width:4}
+.tl .tx{font-weight:700;color:var(--ink3);line-height:1.55}
+.tl li.done .tx{color:var(--ink)}
+.tl li.now .tx{color:var(--azu);font-family:'Bangers',sans-serif;font-size:21px;letter-spacing:.04em;line-height:1.2}
+.tl li.now .tag{font-family:'Nunito',sans-serif;letter-spacing:0;vertical-align:3px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14.5px;margin:0}
+.kv dt{color:var(--ink2);font-weight:700}.kv dd{margin:0;text-align:right;font-weight:800}
+.bar{height:16px;border:2.5px solid #000;background:#fff;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--tur);border-right:2.5px solid #000}
+.num{font-family:'Bangers',sans-serif;font-size:32px;letter-spacing:.03em;color:var(--azu);line-height:1.05;font-variant-numeric:tabular-nums}
+.abono{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:2px dashed #000;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.file{display:flex;gap:12px;align-items:center}
+.file .ic{width:42px;height:42px;border:2.5px solid #000;background:var(--tur);color:#000;display:grid;place-items:center;flex:none}
+.file .n{font-weight:800;word-break:break-word}
+
+/* Panel DMS */
+.panel{display:block}
+.p-side{padding:14px 16px}
+.p-main{padding:14px 16px 60px}
+.cur-it{display:flex;gap:10px;align-items:center;padding:11px 12px;cursor:pointer;border:2.5px solid #000;background:#fff;margin:0 4px 10px 0}
+.cur-it:hover{box-shadow:var(--sh-s)}
+.cur-it.on{background:var(--pri-l);box-shadow:var(--sh)}
+.cur-it .n{font-weight:800}
+.ptabs{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 14px 0;scrollbar-width:none;position:sticky;top:63px;background:var(--bg);z-index:10}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;border:2.5px solid #000;background:#fff;padding:5px 14px;font-family:'Bangers',sans-serif;font-size:18px;letter-spacing:.05em;color:var(--ink);cursor:pointer}
+.ptabs button.on{background:var(--cel);color:var(--azu);box-shadow:var(--sh-s)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 5px 16px 0}
+.stat{background:#fff;border:var(--b);box-shadow:var(--sh-s);padding:10px 12px}
+.stat b{display:block;font-family:'Bangers',sans-serif;font-weight:400;font-size:34px;color:var(--azu);line-height:1.05}
+.stat span{font-size:12px;color:var(--ink2);font-weight:800}
+@media (min-width:900px){
+  .panel{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 63px)}
+  .p-side{border-right:var(--b);position:sticky;top:63px;height:calc(100vh - 63px);overflow:auto}
+  .p-main{padding:18px 28px 60px;max-width:860px}
+  .p-only-m{display:none!important}
+  .top-in.wide{max-width:none}
+}
+@media (max-width:899px){.p-hide-m{display:none!important}}
+.pre{white-space:pre-wrap}
+.hilo{display:flex;flex-direction:column;gap:12px;margin:14px 4px 8px 0}
+.burb{max-width:86%;border:2.5px solid #000;box-shadow:var(--sh-s);padding:9px 13px;line-height:1.45;background:#fff}
+.burb .q{font-size:12px;font-weight:800;margin-bottom:3px;color:var(--azu)}
+.burb .t{white-space:pre-wrap;word-wrap:break-word}
+.burb .h{font-size:11px;color:var(--ink3);margin-top:4px;text-align:right;font-weight:700}
+.burb.yo{align-self:flex-end;background:var(--pri-l)}
+.burb.otro{align-self:flex-start}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px);border-top:var(--b);margin-top:10px}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== v0.3: más color, como el sitio (franjas, grilla, botones menta, títulos blancos con borde) ===== */
+:root{--lil:#BA99F8;--men:#82F1DC;--gril:#F9E48C}
+body{background:var(--ama) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23F9E48C' stroke-width='3'%3E%3Cpath d='M0 40Q40 26 80 40T160 40M0 120Q40 106 80 120T160 120M40 0Q26 40 40 80T40 160M120 0Q106 40 120 80T120 160'/%3E%3C/g%3E%3C/svg%3E")}
+.franjas{height:22px;border-bottom:var(--b);background:linear-gradient(var(--roj) 0 20%,var(--lil) 20% 40%,var(--tur) 40% 60%,var(--ama) 60% 80%,var(--azu) 80%)}
+.top{padding-bottom:0;padding-left:0;padding-right:0;border-bottom:0}
+.top-in{padding:0 16px 8px}
+.ptabs{top:85px}
+h1{color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:4px 4px 0 var(--roj);letter-spacing:.05em;font-size:40px;padding:2px 4px 6px 3px}
+.hero h1{font-size:41px;text-shadow:5px 5px 0 var(--roj)}
+.hero{padding-right:128px}
+.wrap>p.muted,.p-main>p.muted,.auth>p.muted{font-weight:800;color:#2A2610}
+.btn{background:var(--men);color:#fff;border:4px solid #000;border-radius:16px;-webkit-text-stroke:4px #000;paint-order:stroke fill;font-size:23px;letter-spacing:.11em}
+.btn svg{stroke:#000;-webkit-text-stroke:0}
+.btn.sec2{background:var(--ros)}
+.btn.ghost{background:#fff;color:var(--ink);-webkit-text-stroke:0}
+.btn.sm{font-size:18px;border-width:3px;border-radius:12px;-webkit-text-stroke:3.5px #000}
+.btn.ghost.sm{-webkit-text-stroke:0}
+.btn.danger{background:#fff;-webkit-text-stroke:0}
+.win::before{background:var(--lil)}
+.win.c-roj::before{background:var(--roj)}.win.c-tur::before{background:var(--tur)}.win.c-ros::before{background:var(--ros)}.win.c-men::before{background:var(--men)}.win.c-cel::before{background:var(--cel)}
+.win.c-azu::before{background:var(--azu);color:#fff}
+.tabs2 button.on{background:var(--men)}
+.ptabs button.on{background:var(--men)}
+.ptabs button:nth-child(5n+1){border-bottom:6px solid var(--roj)}.ptabs button:nth-child(5n+2){border-bottom:6px solid var(--lil)}.ptabs button:nth-child(5n+3){border-bottom:6px solid var(--tur)}.ptabs button:nth-child(5n+4){border-bottom:6px solid var(--cel)}.ptabs button:nth-child(5n+5){border-bottom:6px solid var(--azu)}
+.nav{border-top:0;padding-top:0}
+.nav::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px;border-top:var(--b);border-bottom:var(--b);background:linear-gradient(90deg,var(--roj) 0 20%,var(--lil) 20% 40%,var(--tur) 40% 60%,var(--ama) 60% 80%,var(--azu) 80%)}
+.nav button{padding-top:9px;border-bottom:0}
+.nav button svg.i{width:38px;height:30px;padding:3px 8px;border:2.5px solid transparent;border-radius:10px}
+.nav button.on{color:#000}
+.nav button.on svg.i{background:var(--ros);border-color:#000;box-shadow:2px 2px 0 #000}
+.nav button:nth-child(2).on svg.i{background:var(--lil)}.nav button:nth-child(3).on svg.i{background:var(--men)}.nav button:nth-child(4).on svg.i{background:var(--cel)}.nav button:nth-child(5).on svg.i{background:var(--lim)}
+.stat:nth-child(1){background:var(--ros)}.stat:nth-child(2){background:var(--men)}.stat:nth-child(3){background:var(--lil)}
+.cur-it.on{background:var(--ros)}
+.burb.yo{background:var(--men)}
+.burb.otro{background:#fff}
+.chip.on{background:var(--men)}
+.file .ic.t-Logo{background:var(--ros)}.file .ic.t-Comprobante{background:var(--lil)}.file .ic.t-Otro{background:var(--lim)}
+.steps i.on{background:var(--men)}
+.box{background:var(--lim)}
+.toast{background:var(--azu)}
+svg.estrella{position:absolute;width:54px;height:54px}
+.hero svg.estrella{right:118px;top:-8px;width:40px;height:40px}
+.titulo svg.estrella{right:46px;top:20px;width:26px;height:26px}
+.demo-card{background:var(--lil)}
+.demo-card h3{color:#000}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fileIn" hidden>
+<script src="config.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   DMS Confecciones · app de cursos y panel de DMS  (v0.3)
+   Basada en la app de Espacio Cultiva: mismo modelo de datos
+   (Firebase o demo), mismo acceso por código de invitación.
+   ========================================================= */
+const VERSION_APP = 'v0.3';
+const CFG = Object.assign({empresa:'DMS Confecciones', sigla:'DMS', bajada:'Seguimiento de tu pedido', encargada:'Carla Cabrera', nombrePila:'Carla', diasInvitacion:30, maxMB:10}, window.DMS_CONFIG||{});
+const DEMO = !CFG.firebase;
+const APP_URL = location.origin + location.pathname.replace(/index\.html$/,'');
+
+const I = n => '<svg class="i" viewBox="0 0 24 24">' + ({
+  pedido:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+  aviso:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  preg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  arch:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>',
+  cuenta:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  copiar:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  wsp:'<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"/>',
+  salir:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
+  subir:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  buscar:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+}[n]||'') + '</svg>';
+
+/* ---------- Dibujos de marca (redibujados desde la captura del sitio; reemplazar por los originales) ---------- */
+const LOGO_SVG = '<svg class="logo" viewBox="-4 -4 108 108" aria-hidden="true"><defs><clipPath id="dmsL"><path d="M0 0H28Q46 0 46 20V80Q46 100 28 100H0Z"/></clipPath><clipPath id="dmsR"><path d="M100 0H72Q54 0 54 20V80Q54 100 72 100H100Z"/></clipPath></defs>'
+  + '<g clip-path="url(#dmsL)"><rect width="50" height="100" fill="#E65455"/><path d="M0 0H50V44Z" fill="#605F60"/><path d="M0 0L50 44" stroke="#000" stroke-width="6"/></g>'
+  + '<g clip-path="url(#dmsR)"><rect x="50" width="50" height="100" fill="#605F60"/><path d="M50 0H100V58Q86 47 50 50Z" fill="#071176"/><path d="M50 0H100L50 46Z" fill="#F5D54C"/><path d="M100 0L50 46M50 50Q86 47 100 58" stroke="#000" stroke-width="6" fill="none"/></g>'
+  + '<path d="M0 0H28Q46 0 46 20V80Q46 100 28 100H0ZM100 0H72Q54 0 54 20V80Q54 100 72 100H100Z" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/></svg>';
+const OVNI_SVG = '<svg class="ovni" viewBox="0 0 124 136" aria-hidden="true"><g fill="none" stroke="#071176" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M34 112l-7 15M90 112l9 13"/><circle cx="101" cy="128" r="3.5" fill="#F5D54C"/>'
+  + '<ellipse cx="62" cy="100" rx="56" ry="15" fill="#F6EC67"/><path d="M8 103q54 22 108 0"/>'
+  + '<path d="M38 90V54q0-30 24-30t24 30v36q-24 9-48 0z" fill="#fff"/><path d="M46 70V52q1-9 5-13M77 68V50q-2-10-7-14" stroke-width="3"/>'
+  + '<path d="M62 24v-9"/><circle cx="62" cy="10" r="5.5" fill="#F5D54C"/></g>'
+  + '<g fill="#071176"><ellipse cx="33" cy="100" rx="7" ry="3"/><ellipse cx="62" cy="104" rx="7" ry="3"/><ellipse cx="91" cy="100" rx="7" ry="3"/>'
+  + '<text x="62" y="84" text-anchor="middle" font-family="Bangers,Nunito,sans-serif" font-size="17" letter-spacing=".5">DMS</text></g></svg>';
+const RAYO_SVG = '<svg class="rayo" viewBox="0 0 96 132" aria-hidden="true"><g stroke="#000" stroke-width="4" stroke-linejoin="round">'
+  + '<path d="M6 16L16 6 38 50 28 60z" fill="#F6EC67"/><path d="M6 62L16 50 88 114 80 126z" fill="#6CD3DE"/>'
+  + '<path d="M16 6H58L92 66H66L88 114 16 50H40z" fill="#EDBCDA"/></g></svg>';
+
+const ESTRELLA_SVG = '<svg class="estrella" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l9 24 19-17-5 25 25-3-19 17 19 13-25 2 8 24-21-14-10 25-10-25-21 14 8-24-25-2 19-13L2 31l25 3-5-25 19 17z" fill="#EDBCDA" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>';
+
+/* ---------- Catálogos de la app (no son los de la planilla) ---------- */
+const ROLES_ENC = ['Apoderado/a','Alumno/a','Profesor/a','Otro'];
+const TIPOS_ARCH = ['Formato','Logo','Comprobante','Otro'];
+const EXT_OK = ['pdf','jpg','jpeg','png','webp','heic','xlsx','xls','csv','docx','doc'];
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIA = 864e5;
+const fFecha = ms => new Date(ms).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'});
+const fHora = ms => new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+// Fechas del pedido: vienen de la planilla como "AAAA-MM-DD", sin hora.
+const dISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s||'') ? new Date(s + 'T12:00:00') : null;
+const fDia = s => { const d = dISO(s); return d ? d.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}) : ''; };
+const fDiaC = s => { const d = dISO(s); return d ? d.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}) : ''; };
+const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const masDias = (s, n) => { const d = dISO(s); if (!d) return ''; d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const plata = n => (n == null || n === '' || isNaN(n)) ? '' : '$' + Math.round(Number(n)).toLocaleString('es-CL');
+function cuando(ms){
+  const d0 = new Date(); d0.setHours(0,0,0,0);
+  const diff = Math.floor((d0.getTime() - new Date(ms).setHours(0,0,0,0)) / DIA);
+  if (diff === 0) return 'Hoy ' + fHora(ms);
+  if (diff === 1) return 'Ayer ' + fHora(ms);
+  return fFecha(ms);
+}
+function clean(o){ const r = {}; for (const k in o) if (o[k] !== undefined) r[k] = (o[k] && typeof o[k]==='object' && !Array.isArray(o[k])) ? clean(o[k]) : o[k]; return r; }
+function genCode(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v=new Uint32Array(8); crypto.getRandomValues(v); return Array.from(v,x=>a[x%a.length]).join(''); }
+const ls = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d} }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }, del(k){ try{localStorage.removeItem(k)}catch(e){} } };
+const peso = b => b < 1024*1024 ? Math.max(1, Math.round(b/1024)) + ' KB' : (b/1024/1024).toFixed(1).replace('.',',') + ' MB';
+const PED_RE = /^PED-\d{4}-\d{1,5}$/;
+
+function errMsg(e){
+  const c = (e && (e.code||e.message)) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Correo o contraseña incorrectos.';
+  if (/email-already-in-use/.test(c)) return 'Ese correo ya tiene cuenta. Usa "Ingresar".';
+  if (/weak-password/.test(c)) return 'La contraseña debe tener al menos 6 caracteres.';
+  if (/invalid-email/.test(c)) return 'Revisa el correo, parece que tiene un error.';
+  if (/too-many-requests/.test(c)) return 'Demasiados intentos. Espera unos minutos.';
+  if (/network|unavailable|offline/.test(c)) return 'Sin conexión. Inténtalo cuando tengas internet.';
+  if (/permission|unauthorized/.test(c)) return 'No tienes permiso para hacer esto.';
+  return 'Algo falló. Inténtalo de nuevo.';
+}
+
+/* =========================================================
+   Capa de datos: Firebase (real) o Demo (en el navegador)
+   ========================================================= */
+async function firebaseBackend(){
+  const F = await import('./vendor/firebase.js');
+  const app = F.initializeApp(CFG.firebase);
+  const auth = F.initializeAuth(app, {persistence:[F.indexedDBLocalPersistence, F.browserLocalPersistence]});
+  let db;
+  try { db = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }
+  catch(e){ db = F.initializeFirestore(app, {}); }
+  const st = F.getStorage(app);
+  const D = p => F.doc(db, p);
+  const snapDocs = s => s.docs.map(x => Object.assign({id:x.id, _pend:x.metadata.hasPendingWrites}, x.data()));
+  return {
+    onAuth: cb => F.onAuthStateChanged(auth, u => cb(u ? {uid:u.uid, email:u.email} : null)),
+    signIn: (e,p) => F.signInWithEmailAndPassword(auth, e, p),
+    signUp: (e,p) => F.createUserWithEmailAndPassword(auth, e, p),
+    signOut: () => F.signOut(auth),
+    reset: e => F.sendPasswordResetEmail(auth, e),
+    get: async p => { const s = await F.getDoc(D(p)); return s.exists() ? s.data() : null; },
+    set: (p,d,merge) => F.setDoc(D(p), clean(d), merge ? {merge:true} : {}),
+    update: (p,d) => F.updateDoc(D(p), clean(d)),
+    del: p => F.deleteDoc(D(p)),
+    batch: ops => { const b = F.writeBatch(db); ops.forEach(o => o.op==='set' ? b.set(D(o.path), clean(o.data), o.merge?{merge:true}:{}) : o.op==='update' ? b.update(D(o.path), clean(o.data)) : b.delete(D(o.path))); return b.commit(); },
+    listen: (col, cb, onErr) => F.onSnapshot(F.collection(db, col), {includeMetadataChanges:true}, s => cb(snapDocs(s)), onErr),
+    listenDoc: (p, cb, onErr) => F.onSnapshot(D(p), s => cb(s.exists() ? Object.assign({id:s.id}, s.data()) : null), onErr),
+    query: async (col, field, val) => snapDocs(await F.getDocs(F.query(F.collection(db, col), F.where(field, '==', val)))),
+    list: async col => snapDocs(await F.getDocs(F.collection(db, col))),
+    purge: async () => { try { await F.terminate(db); await F.clearIndexedDbPersistence(db); } catch(e){ console.warn(e); } },
+    newId: () => F.doc(F.collection(db, '_')).id,
+    // Archivos (Firebase Storage). El link se pide al abrir, así respeta el cierre de acceso.
+    upload: (path, file) => F.uploadBytes(F.ref(st, path), file, {contentType: file.type || 'application/octet-stream'}),
+    fileUrl: path => F.getDownloadURL(F.ref(st, path)),
+    delFile: path => F.deleteObject(F.ref(st, path)).catch(e => console.warn(e))
+  };
+}
+
+function demoBackend(){
+  const KEY = 'dms-demo-v1';
+  const load = () => { const j = ls.get(KEY, null); if (j && j.docs) return j; const s = demoSeed(); ls.set(KEY, s); return s; };
+  let db = load();
+  const L = new Set();
+  const notify = () => L.forEach(l => l());
+  const save = () => { ls.set(KEY, db); setTimeout(notify, 0); };
+  window.addEventListener('storage', e => { if (e.key === KEY) { db = load(); notify(); } });
+  const colDocs = col => { const n = col.split('/').length + 1; return Object.keys(db.docs).filter(p => p.startsWith(col + '/') && p.split('/').length === n).map(p => Object.assign({id:p.split('/').pop()}, JSON.parse(JSON.stringify(db.docs[p])))); };
+  const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  let authCb = null;
+  const curUser = () => { const uid = sessionStorage.getItem('dms-demo-uid'); if (!uid) return null; const email = Object.keys(db.users).find(e => db.users[e].uid === uid); return {uid, email}; };
+  const fire = () => authCb && authCb(curUser());
+  const fail = code => { const e = new Error(code); e.code = code; throw e; };
+  const apply = o => {
+    if (o.op === 'set') db.docs[o.path] = o.merge ? Object.assign({}, db.docs[o.path], clean(o.data)) : clean(o.data);
+    else if (o.op === 'update') { if (!db.docs[o.path]) fail('not-found'); Object.assign(db.docs[o.path], clean(o.data)); }
+    else delete db.docs[o.path];
+  };
+  return {
+    demo: true,
+    reiniciar(){ ls.del(KEY); sessionStorage.removeItem('dms-demo-uid'); location.reload(); },
+    entrarComo(uid){ sessionStorage.setItem('dms-demo-uid', uid); fire(); },
+    onAuth(cb){ authCb = cb; setTimeout(fire, 0); return () => {}; },
+    async signIn(e,p){ const u = db.users[String(e).trim().toLowerCase()]; if (!u || u.pass !== p) fail('auth/invalid-credential'); sessionStorage.setItem('dms-demo-uid', u.uid); fire(); },
+    async signUp(e,p){ e = String(e).trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) fail('auth/invalid-email'); if (db.users[e]) fail('auth/email-already-in-use'); if (String(p).length < 6) fail('auth/weak-password'); const uid = 'u' + newId(); db.users[e] = {uid, pass:p}; save(); sessionStorage.setItem('dms-demo-uid', uid); fire(); },
+    async signOut(){ sessionStorage.removeItem('dms-demo-uid'); fire(); },
+    async reset(){},
+    async get(p){ return db.docs[p] ? JSON.parse(JSON.stringify(db.docs[p])) : null; },
+    async set(p,d,merge){ apply({op:'set',path:p,data:d,merge}); save(); },
+    async update(p,d){ apply({op:'update',path:p,data:d}); save(); },
+    async del(p){ apply({op:'delete',path:p}); save(); },
+    async batch(ops){ ops.forEach(apply); save(); },
+    listen(col, cb){ const l = () => cb(colDocs(col)); L.add(l); setTimeout(l, 0); return () => L.delete(l); },
+    listenDoc(p, cb){ const l = () => cb(db.docs[p] ? Object.assign({id:p.split('/').pop()}, JSON.parse(JSON.stringify(db.docs[p]))) : null); L.add(l); setTimeout(l, 0); return () => L.delete(l); },
+    async query(col, field, val){ return colDocs(col).filter(d => d[field] === val); },
+    async list(col){ return colDocs(col); },
+    async purge(){},
+    newId,
+    // En la demo solo se guardan de verdad los archivos chicos (hasta 300 KB); del resto queda la ficha.
+    async upload(path, file){
+      if (file.size > 300*1024) return;
+      const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+      db.files = db.files || {}; db.files[path] = url; save();
+    },
+    // Se entrega como blob: el navegador no deja abrir un data: en una pestaña nueva.
+    async fileUrl(path){ const u = (db.files||{})[path]; return u ? URL.createObjectURL(await (await fetch(u)).blob()) : null; },
+    async delFile(path){ if (db.files) { delete db.files[path]; save(); } }
+  };
+}
+
+// Datos de ejemplo, inventados: colegio, montos y fechas no son de DMS.
+// La lista de etapas también es de ejemplo: la real la escribe la planilla en config/app.
+function demoSeed(){
+  const now = Date.now(), d = n => now - n*DIA, iso = n => { const x = new Date(now - n*DIA); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+  const C = 'cursos/cur-ejemplo';
+  const docs = {
+    'admins/demo-admin': {nombre: CFG.encargada},
+    'config/app': {etapas:['Corte','Confección','Bordado','Estampado','Terminación','Limpieza y deshilachado','Embolsado y empaquetado','Entregado'], actualizado:d(0.2)},
+    'miembros/demo-encargado': {cursoId:'cur-ejemplo', codigo:'EJEMPL0A', creado:d(22)},
+    'invitaciones/EJEMPL0A': {cursoId:'cur-ejemplo', nombreCurso:'Colegio Ejemplo · 4° medio A', activa:true, usada:true, expira:d(-8), creada:d(23)},
+    'invitaciones/DEMO2026': {cursoId:'cur-nuevo', nombreCurso:'Liceo Demostración · 4° medio B', activa:true, usada:false, expira:d(-30), creada:d(1)},
+    [C]: {nombre:'Colegio Ejemplo · 4° medio A', pedidoId:'PED-2026-001', creada:d(23), codigo:'EJEMPL0A', codigoExpira:d(-8), ultimaActividad:d(0.1), actividadTexto:'Hizo una consulta', novedad:true},
+    'cursos/cur-nuevo': {nombre:'Liceo Demostración · 4° medio B', pedidoId:'PED-2026-002', creada:d(1), codigo:'DEMO2026', codigoExpira:d(-30), ultimaActividad:d(1), actividadTexto:'Curso creado'},
+    'cursos/cur-cerrado': {nombre:'Escuela Muestra · 8° básico', pedidoId:'PED-2025-090', creada:d(300), codigo:'', codigoExpira:0, ultimaActividad:d(120), actividadTexto:'Acceso cerrado', estado:'cerrado', cerradoEn:d(120), motivoCierre:'Pedido entregado y pagado'},
+    [C+'/encargado/demo-encargado']: {nombre:'Encargada de ejemplo', rol:'Apoderado/a', telefono:'+56 9 0000 0000', correo:'encargada@demo.cl', acepto:d(22), actualizado:d(22)},
+    'pedidos/PED-2026-001': {pedidoId:'PED-2026-001', cantidad:32, etapa:'Bordado', formato:'Recibido', fechaFormato:iso(20), entregaDesde:masDias(iso(20),45), entregaHasta:masDias(iso(20),60),
+      total:800000, abonado:400000, saldo:400000, estadoPago:'Pago parcial', abonos:[{fecha:iso(21), monto:250000},{fecha:iso(6), monto:150000}],
+      tallaje:{estado:'Devuelto', fechaRecibido:iso(26), fechaDevolucion:iso(24)}, actualizado:d(0.2)},
+    'pedidos/PED-2026-002': {pedidoId:'PED-2026-002', cantidad:28, etapa:'', formato:'No recibido', fechaFormato:'', entregaDesde:'', entregaHasta:'',
+      total:700000, abonado:0, saldo:700000, estadoPago:'', abonos:[], tallaje:{estado:'Prestado', fechaRecibido:iso(1), fechaDevolucion:''}, actualizado:d(0.2)},
+    [C+'/avisos/a1']: {texto:'Recibimos el formato con la nómina y las tallas. Desde hoy corre el plazo de entrega.', creado:d(20), autorNombre:CFG.nombrePila},
+    [C+'/avisos/a2']: {texto:'El curso ya pasó a bordado. Si alguien necesita corregir un nombre, avísennos esta semana.', creado:d(2), autorNombre:CFG.nombrePila},
+    [C+'/consultas/q1']: {texto:'¿Se puede cambiar la talla de un alumno de M a L?', estado:'pendiente', autorUid:'demo-encargado', autorNombre:'Encargada de ejemplo', creado:d(0.1)},
+    [C+'/consultas/q2']: {texto:'¿El despacho llega al colegio o a una dirección particular?', estado:'respondida', autorUid:'demo-encargado', autorNombre:'Encargada de ejemplo', creado:d(9), nMensajes:1, ultimoMensaje:d(8.8), ultimoTexto:'Donde ustedes prefieran. Me confirman la dirección unos días antes del envío.', ultimoRol:'dms'},
+    [C+'/consultas/q2/mensajes/m1']: {texto:'Donde ustedes prefieran. Me confirman la dirección unos días antes del envío.', rol:'dms', autorUid:'demo-admin', autorNombre:CFG.nombrePila, creado:d(8.8)},
+    [C+'/archivos/f1']: {nombre:'Formato_4A.xlsx', tipo:'Formato', size:48*1024, mime:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', path:'cursos/cur-ejemplo/f1-Formato_4A.xlsx', rol:'curso', autorUid:'demo-encargado', autorNombre:'Encargada de ejemplo', creado:d(20)},
+    [C+'/archivos/f2']: {nombre:'Comprobante_abono_1.jpg', tipo:'Comprobante', size:310*1024, mime:'image/jpeg', path:'cursos/cur-ejemplo/f2-Comprobante_abono_1.jpg', rol:'curso', autorUid:'demo-encargado', autorNombre:'Encargada de ejemplo', creado:d(21)}
+  };
+  return {users:{'encargada@demo.cl':{uid:'demo-encargado',pass:'demo123'},'carla@demo.cl':{uid:'demo-admin',pass:'demo123'}}, docs, files:{}};
+}
+
+/* =========================================================
+   Estado
+   ========================================================= */
+let api = null;
+const S = {
+  loading:true, user:null, role:null,     // role: 'curso' | 'admin' | 'sincurso' | 'bloqueado'
+  authTab:'login', authErr:'', authBusy:false, join:null,
+  view:'pedido', p:{}, form:{}, modal:null,
+  cid:null, curso:null, yo:null, ped:null, etapas:[], avisos:[], consultas:[], archivos:[], got:{},
+  hilo:null, subiendo:false,
+  cursos:[], pedidos:{}, pcid:null, ptab:'pedido', encs:[], verCerrados:false, buscar:'',
+  online:navigator.onLine
+};
+let subs = [], psubs = [], pedSub = null, pedSubId = null, hiloSub = null, pendingRender = false;
+const unsubAll = arr => { arr.forEach(u => { try{u()}catch(e){} }); arr.length = 0; };
+function toast(msg, ms){
+  let t = $('#toast'); if (t) t.remove();
+  t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.remove(), ms || 2600);
+}
+function w(promise, okMsg){ if (okMsg) toast(okMsg); Promise.resolve(promise).catch(e => { console.error(e); toast(errMsg(e), 4000); }); }
+const miNombre = () => S.role === 'admin' ? CFG.nombrePila : ((S.yo && S.yo.nombre) || (S.user?.email||'').split('@')[0]);
+const leidos = () => ls.get('dms-leidos', []);
+const avisosNuevos = () => S.avisos.filter(a => !leidos().includes(a.id));
+const vistos = () => ls.get('dms-vistos', {});
+const consNuevas = () => S.consultas.filter(c => c.ultimoRol === 'dms' && (c.ultimoMensaje||0) > (vistos()[c.id]||0));
+
+/* =========================================================
+   Arranque y sesión
+   ========================================================= */
+async function start(){
+  render(true);
+  try { api = DEMO ? demoBackend() : await firebaseBackend(); }
+  catch(e){ console.error(e); $('#app').innerHTML = '<div class="auth"><p class="err">No se pudo cargar la app. Revisa tu conexión y vuelve a abrirla.</p></div>'; return; }
+  api.onAuth(afterAuth);
+}
+function resetDatos(){
+  unsubAll(subs); unsubAll(psubs); cerrarHilo(); if (pedSub) { try{pedSub()}catch(e){} } pedSub = null; pedSubId = null;
+  S.cid = null; S.curso = null; S.yo = null; S.ped = null; S.avisos = []; S.consultas = []; S.archivos = []; S.got = {};
+  S.cursos = []; S.pedidos = {}; S.pcid = null; S.encs = [];
+}
+async function afterAuth(user){
+  resetDatos();
+  S.user = user; S.role = null;
+  if (!user){ S.loading = false; render(true); return; }
+  S.loading = true; render(true);
+  try {
+    if (await api.get('admins/' + user.uid)) { S.role = 'admin'; S.loading = false; startPanel(); return; }
+    let m = await api.get('miembros/' + user.uid);
+    const pend = sessionStorage.getItem('dms-codigo');
+    if (!m && pend){
+      sessionStorage.removeItem('dms-codigo');
+      const inv = await api.get('invitaciones/' + pend);
+      if (inv && inv.activa && !inv.usada && Date.now() < inv.expira){
+        m = {cursoId:inv.cursoId, codigo:pend, creado:Date.now()};
+        // Las dos escrituras van juntas: el código es de un solo uso (una cuenta por curso).
+        await api.batch([{op:'set', path:'miembros/' + user.uid, data:m}, {op:'update', path:'invitaciones/' + pend, data:{usada:true}}]);
+      } else if (inv && inv.usada) S.authErr = `Ese código ya se usó. Si cambió el encargado, pídele uno nuevo a ${CFG.nombrePila}.`;
+    }
+    if (!m){ S.role = 'sincurso'; S.loading = false; render(true); return; }
+    if (m.bloqueado){ await bloqueado(); return; }
+    S.role = 'curso'; S.cid = m.cursoId; S.view = 'pedido'; startCurso();
+  } catch(e){
+    console.error(e); S.loading = false; S.role = 'sincurso'; S.authErr = errMsg(e); render(true);
+  }
+}
+function escucharPedido(pid){
+  if (pid === pedSubId) return;
+  if (pedSub) { try{pedSub()}catch(e){} } pedSub = null; pedSubId = pid; S.ped = null;
+  if (pid) pedSub = api.listenDoc('pedidos/' + pid, d => { S.ped = d; render(); }, e => console.warn(e));
+}
+function startCurso(){
+  const C = 'cursos/' + S.cid;
+  const done = k => { S.got[k] = true; if (['curso','yo','avisos','consultas','archivos'].every(x => S.got[x])) S.loading = false; render(); };
+  const onErr = e => { console.error(e); if (/permission/.test((e && (e.code||e.message)) || '')) revisarAcceso(); else toast(errMsg(e), 4000); };
+  // Si DMS cierra el acceso del curso, el aviso llega acá en vivo.
+  subs.push(api.listenDoc('miembros/' + S.user.uid, d => { if (!d || d.bloqueado) bloqueado(); }, () => {}));
+  subs.push(api.listenDoc(C, d => { S.curso = d; escucharPedido(d && d.pedidoId); done('curso'); }, onErr));
+  subs.push(api.listenDoc(C + '/encargado/' + S.user.uid, d => { S.yo = d; done('yo'); }, onErr));
+  subs.push(api.listen(C + '/avisos', d => { S.avisos = d.sort((a,b) => b.creado-a.creado); done('avisos'); }, onErr));
+  subs.push(api.listen(C + '/consultas', d => { S.consultas = d.sort((a,b) => (b.ultimoMensaje||b.creado)-(a.ultimoMensaje||a.creado)); done('consultas'); }, onErr));
+  subs.push(api.listen(C + '/archivos', d => { S.archivos = d.sort((a,b) => b.creado-a.creado); done('archivos'); }, onErr));
+  subs.push(api.listenDoc('config/app', d => { S.etapas = (d && d.etapas) || []; render(); }, e => console.warn(e)));
+}
+async function revisarAcceso(){
+  try { const m = await api.get('miembros/' + S.user.uid); if (!m || m.bloqueado) return bloqueado(); } catch(e){}
+  toast('No tienes permiso para ver esto.', 4000);
+}
+async function bloqueado(){
+  if (S.role === 'bloqueado') return;
+  resetDatos();
+  S.role = 'bloqueado'; S.loading = false; S.view = 'pedido'; S.form = {}; S.modal = null;
+  try { Object.keys(localStorage).filter(k => k.startsWith('dms-') && k !== 'dms-demo-v1').forEach(k => localStorage.removeItem(k)); } catch(e){}
+  render(true);
+  await api.purge();
+}
+function marcarActividad(texto){ if (S.cid) w(api.update('cursos/' + S.cid, {ultimaActividad: Date.now(), actividadTexto: texto, novedad: true})); }
+
+/* ---------- Panel DMS ---------- */
+function startPanel(){
+  const onErr = e => { console.error(e); toast(errMsg(e), 4000); };
+  subs.push(api.listen('cursos', d => { S.cursos = d; render(); }, onErr));
+  subs.push(api.listen('pedidos', d => { S.pedidos = {}; d.forEach(p => S.pedidos[p.id] = p); render(); }, onErr));
+  subs.push(api.listenDoc('config/app', d => { S.etapas = (d && d.etapas) || []; render(); }, e => console.warn(e)));
+  render(true);
+}
+function abrirCursoPanel(cid){
+  unsubAll(psubs); cerrarHilo();
+  S.pcid = cid; S.ptab = 'pedido'; S.avisos = []; S.consultas = []; S.archivos = []; S.encs = []; S.form = {};
+  if (!cid) return render(true);
+  const C = 'cursos/' + cid, onErr = e => { console.error(e); toast(errMsg(e), 4000); };
+  psubs.push(api.listen(C + '/avisos', d => { S.avisos = d.sort((a,b) => b.creado-a.creado); render(); }, onErr));
+  psubs.push(api.listen(C + '/consultas', d => { S.consultas = d.sort((a,b) => (b.ultimoMensaje||b.creado)-(a.ultimoMensaje||a.creado)); render(); }, onErr));
+  psubs.push(api.listen(C + '/archivos', d => { S.archivos = d.sort((a,b) => b.creado-a.creado); render(); }, onErr));
+  psubs.push(api.listen(C + '/encargado', d => { S.encs = d; render(); }, onErr));
+  const c = S.cursos.find(x => x.id === cid);
+  if (c && c.novedad) w(api.update(C, {novedad:false}));
+  render(true); window.scrollTo(0,0);
+}
+const cursoBase = () => S.role === 'admin' ? 'cursos/' + S.pcid : 'cursos/' + S.cid;
+function abrirHilo(id){
+  cerrarHilo();
+  S.hilo = {id, msgs:[]};
+  hiloSub = api.listen(cursoBase() + '/consultas/' + id + '/mensajes', d => { if (S.hilo && S.hilo.id === id) { S.hilo.msgs = d.sort((a,b) => a.creado-b.creado); render(); } }, e => console.warn(e));
+}
+function cerrarHilo(){ if (hiloSub) { try{hiloSub()}catch(e){} } hiloSub = null; S.hilo = null; }
+
+/* =========================================================
+   Render
+   ========================================================= */
+function isTyping(){ const a = document.activeElement; return a && $('#app').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'; }
+function render(force){
+  if (!force && isTyping()){ pendingRender = true; return; }
+  pendingRender = false;
+  let h;
+  if (S.loading || !api && !S.user) h = viewLoading();
+  else if (!S.user) h = viewAuth();
+  else if (S.role === 'sincurso') h = viewSinCurso();
+  else if (S.role === 'bloqueado') h = viewBloqueado();
+  else if (S.role === 'admin') h = viewPanel();
+  else if (S.role === 'curso') h = needsOnboarding() ? viewOnboarding() : viewCurso();
+  else h = viewLoading();
+  $('#app').innerHTML = (DEMO && api ? demoBar() : '') + h + (S.modal ? viewModal() : '');
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !isTyping()) render(); }, 350));
+
+const LOGO = () => LOGO_SVG;
+const hero = sub => `<div class="hero"><h1>${esc(CFG.empresa)}</h1><div class="brand-l">${esc(sub || CFG.bajada)}</div>${OVNI_SVG}${RAYO_SVG}${ESTRELLA_SVG}</div>`;
+function demoBar(){ return `<div class="demo-bar">Modo demostración: datos de ejemplo, quedan solo en este navegador. <button data-a="demoReset">Reiniciar demo</button>${S.user?'<button data-a="salir">Cambiar usuario</button>':''}</div>`; }
+function viewLoading(){ return `<div class="auth" style="text-align:center;padding-top:26vh"><div style="width:130px;margin:0 auto;position:relative">${OVNI_SVG.replace('class="ovni"','')}</div><p class="comic" style="font-size:24px;margin-top:10px">Cargando…</p></div>`; }
+function topBar(inner, wide){ return `<header class="top"><div class="top-in${wide?' wide':''}">${inner}</div><div class="franjas"></div></header>`; }
+function brand(sub){ return `<div class="brand">${LOGO()}<div style="min-width:0"><div class="brand-n">${esc(CFG.empresa)}</div><div class="brand-l">${esc(sub || CFG.bajada)}</div></div></div>`; }
+function offChip(){ return S.online ? '' : '<span class="off-chip">Sin señal · se envía después</span>'; }
+function backBar(title, to){ return topBar(`<button class="top-back" data-a="back" data-v="${esc(to||'')}">${I('back')}</button><div class="top-title">${esc(title)}</div>${offChip()}`); }
+const inp = (f, lbl, o) => { o = o||{}; const v = S.form[f]; return `<label class="f">${lbl}${o.opt?' <span class="opt">(opcional)</span>':''}</label>${o.help?`<div class="help">${o.help}</div>`:''}${o.area ? `<textarea class="in" data-f="${f}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>` : `<input class="in" type="${o.type||'text'}" ${o.im?`inputmode="${o.im}"`:''} ${o.ac?`autocomplete="${o.ac}"`:''} data-f="${f}" value="${esc(v)}" placeholder="${esc(o.ph||'')}">`}`; };
+const chipsSel = (f, opts) => `<div class="chips">${opts.map(o => `<button class="chip${S.form[f]===o?' on':''}" data-a="chip1" data-f="${f}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+
+/* ---------- Ingreso ---------- */
+function viewAuth(){
+  const t = S.authTab, f = S.form;
+  let body = '';
+  if (t === 'login') body = `
+    <label class="f">Correo</label><input class="in" type="email" autocomplete="email" inputmode="email" data-f="email" value="${esc(f.email)}">
+    <label class="f">Contraseña</label><input class="in" type="password" autocomplete="current-password" data-f="pass" value="${esc(f.pass)}">
+    <div style="margin-top:18px"><button class="btn full" data-a="login" ${S.authBusy?'disabled':''}>Ingresar</button></div>
+    <div style="text-align:center;margin-top:10px"><button class="link" data-a="olvide">Olvidé mi contraseña</button></div>`;
+  else if (!S.join) body = `
+    <p class="muted small" style="margin-top:12px">${esc(CFG.nombrePila)} te entrega un código para tu curso. Sirve para crear una sola cuenta: la del encargado.</p>
+    <label class="f">Código de invitación</label><input class="in" autocapitalize="characters" autocomplete="off" data-f="codigo" value="${esc(f.codigo)}" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800">
+    <div style="margin-top:18px"><button class="btn full" data-a="validarCodigo" ${S.authBusy?'disabled':''}>Continuar</button></div>`;
+  else body = `
+    <div class="box" style="margin-top:14px"><b>${esc(S.join.nombreCurso)}</b><div class="small muted">Código ${esc(S.join.codigo)} · <button class="link" data-a="cambiarCodigo">cambiar</button></div></div>
+    <p class="small muted">Crea tu cuenta. Con ella puedes entrar desde cualquier celular o computador.</p>
+    <label class="f">Tu correo</label><input class="in" type="email" autocomplete="email" inputmode="email" data-f="email" value="${esc(f.email)}">
+    <label class="f">Crea una contraseña <span class="opt">(mínimo 6)</span></label><input class="in" type="password" autocomplete="new-password" data-f="pass" value="${esc(f.pass)}">
+    <label class="f">Repite la contraseña</label><input class="in" type="password" autocomplete="new-password" data-f="pass2" value="${esc(f.pass2)}">
+    <div style="margin-top:18px"><button class="btn full" data-a="registrar" ${S.authBusy?'disabled':''}>Crear cuenta</button></div>`;
+  const demo = DEMO ? `<div class="card demo-card" style="margin-top:6px"><h3>Probar la demostración</h3><p class="small muted">Datos de ejemplo. Abre dos pestañas (curso y DMS) para ver cómo se sincroniza.</p>
+    <div class="stack"><button class="btn sec2 full" data-a="demoComo" data-v="demo-encargado">Entrar como encargada de un curso</button>
+    <button class="btn sec2 full" data-a="demoComo" data-v="demo-admin">Entrar como ${esc(CFG.nombrePila)} (DMS)</button>
+    <button class="btn ghost full" data-a="demoCodigo">Probar curso nuevo con código DEMO2026</button></div></div>` : '';
+  return `<div class="auth">${hero()}
+    <div class="card win c-roj"><div class="tabs2"><button class="${t==='login'?'on':''}" data-a="authTab" data-v="login">Ingresar</button><button class="${t==='codigo'?'on':''}" data-a="authTab" data-v="codigo">Tengo un código</button></div>
+    ${body}${S.authErr?`<div class="err">${esc(S.authErr)}</div>`:''}</div>${demo}<p class="tiny" style="text-align:center;margin-top:18px">${VERSION_APP}</p></div>`;
+}
+function viewSinCurso(){
+  return topBar(brand()+'<div class="sp"></div><button class="top-back" data-a="salir">'+I('salir')+'</button>') + `<div class="wrap" style="padding-top:20px">
+    <h1>Hola</h1><p class="muted">Tu cuenta (${esc(S.user.email)}) todavía no está unida a un curso. Escribe el código que te dio ${esc(CFG.nombrePila)}.</p>
+    <label class="f">Código de invitación</label><input class="in" autocapitalize="characters" data-f="codigo" value="${esc(S.form.codigo)}" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800">
+    <div style="margin-top:16px"><button class="btn full" data-a="unirConCodigo">Unirme a mi curso</button></div>
+    ${S.authErr?`<div class="err">${esc(S.authErr)}</div>`:''}</div>`;
+}
+function viewBloqueado(){
+  return `<div class="auth">${hero(' ')}<div class="card win">
+    <h2>El acceso de tu curso terminó</h2>
+    <p class="muted">${esc(CFG.empresa)} cerró el acceso de este curso a la app. La información ya no se puede ver desde este equipo.</p>
+    <p class="muted small">Si crees que es un error, escríbele directamente a ${esc(CFG.nombrePila)}.</p>
+    <div style="margin-top:22px"><button class="btn sec2 full" data-a="salir">Cerrar sesión</button></div></div></div>`;
+}
+
+/* ---------- Primera vez: condiciones y datos del encargado ---------- */
+function needsOnboarding(){ return !S.yo || !S.yo.acepto || !S.yo.nombre; }
+function viewOnboarding(){
+  const step = !S.yo || !S.yo.acepto ? 1 : 2;
+  const steps = `<div class="steps">${[1,2].map(n => `<i class="${n<=step?'on':''}"></i>`).join('')}</div>`;
+  const body = step === 1 ? `<h1>Bienvenido a la app de ${esc(CFG.empresa)}</h1>
+    <p class="muted" style="font-weight:800">${esc(S.curso ? S.curso.nombre : '')}</p>
+    <div class="consent">${condicionesHTML()}</div>
+    <label class="check"><input type="checkbox" data-f="acepto" ${S.form.acepto?'checked':''}> <span>Leí y acepto el uso de la app en estas condiciones.</span></label>
+    <button class="btn full" data-a="aceptar" ${S.form.acepto?'':'disabled'}>Continuar</button>`
+  : `<h1>Tus datos</h1><p class="muted">Así ${esc(CFG.nombrePila)} sabe con quién coordina el pedido.</p>${encForm()}
+    <div style="margin-top:20px"><button class="btn full" data-a="guardarDatos">Guardar y entrar</button></div>`;
+  return topBar(brand() + '<div class="sp"></div>' + offChip()) + `<div class="wrap">${steps}${body}</div>`;
+}
+function condicionesHTML(){
+  return `<p><b>Uso de la app de ${esc(CFG.empresa)}</b></p>
+  <ul>
+    <li>Esta cuenta es del encargado del curso. Lo que aquí se ve (avance, fechas, abonos y saldo) corresponde al pedido completo del curso.</li>
+    <li>El estado del pedido lo actualiza ${esc(CFG.empresa)} desde su sistema. Las fechas de entrega son estimadas.</li>
+    <li>Los archivos que subas (formato, logos, comprobantes) los ve solo ${esc(CFG.empresa)} y se usan únicamente para tu pedido.</li>
+    <li>Las consultas no se responden de inmediato. Para algo urgente, escribe directo a ${esc(CFG.nombrePila)}.</li>
+  </ul>
+  <p class="tiny">Texto de ejemplo, pendiente de revisión por ${esc(CFG.empresa)}.</p>`;
+}
+function encForm(){
+  return inp('nombre','Nombre y apellido',{ac:'name'}) +
+    `<label class="f">¿Qué eres en el curso?</label>${chipsSel('rol', ROLES_ENC)}` +
+    inp('telefono','Teléfono',{type:'tel', im:'tel', ac:'tel', ph:'+56 9 …'});
+}
+
+/* =========================================================
+   Vista del pedido (la usan el curso y el panel)
+   ========================================================= */
+const TAG_FORMATO = {'Recibido':'ok','No recibido':'acc','Requiere modificación':'acc'};
+const TAG_TALLAJE = {'Prestado':'acc','Devuelto':'ok','No':''};
+function lineaEtapas(ped){
+  if (!S.etapas.length) return '<p class="muted small">Todavía no llega la lista de etapas desde el sistema.</p>';
+  const i = S.etapas.indexOf(ped.etapa), ult = S.etapas.length - 1;
+  return `<ol class="tl">${S.etapas.map((e, k) => {
+    const cls = i < 0 ? '' : (k < i || (k === i && i === ult)) ? 'done' : k === i ? 'now' : '';
+    return `<li class="${cls}"><span class="pt">${cls==='done'?I('ok'):''}</span><span class="tx">${esc(e)}${cls==='now'?' <span class="tag cur">En curso</span>':''}</span></li>`;
+  }).join('')}</ol>${ped.etapa && i < 0 ? `<p class="small muted" style="margin-top:8px">Estado actual: ${esc(ped.etapa)}</p>` : ''}`;
+}
+function pedidoHTML(ped, curso, admin){
+  const pid = curso && curso.pedidoId;
+  if (!ped) return `<div class="card"><h3>Pedido ${esc(pid||'')}</h3><p class="muted" style="margin:0">${admin
+    ? (pid ? `La planilla todavía no ha enviado datos de ${esc(pid)}. Revisa que el ID esté bien escrito y que el pedido exista en PEDIDOS.` : 'Este curso no tiene ID de pedido. Agrégalo en la pestaña Ficha.')
+    : `Todavía no hay información de tu pedido. Aparece aquí apenas ${esc(CFG.empresa)} lo ingrese a su sistema.`}</p></div>`;
+  const t = ped.tallaje || {}, fmt = ped.formato || '';
+  // Tallaje: 3 días para devolver, contados desde que llega a manos del curso.
+  const devolver = t.estado === 'Prestado' && t.fechaRecibido ? masDias(t.fechaRecibido, 3) : '';
+  const atrasoT = devolver && devolver < hoyISO();
+  const pct = ped.total > 0 ? Math.min(100, Math.round(100 * (ped.abonado||0) / ped.total)) : 0;
+  const abonos = (ped.abonos||[]).slice().sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+  return `
+  <div class="card win c-tur"><div class="row"><h3 style="flex:1;margin:0">Avance</h3>${ped.cantidad?`<span class="tag">${esc(ped.cantidad)} polerones</span>`:''}</div>
+    ${fmt !== 'Recibido' ? `<div class="box acc small" style="font-weight:700">${fmt === 'Requiere modificación' ? 'El formato necesita una corrección antes de entrar a producción.' : 'Falta el formato del curso. La producción parte cuando lo recibimos.'}</div>` : ''}
+    ${lineaEtapas(ped)}</div>
+  <div class="card win c-roj"><h3>Entrega estimada</h3>
+    ${ped.entregaDesde && ped.entregaHasta ? `<div class="num" style="font-size:25px">Entre el ${esc(fDia(ped.entregaDesde))} y el ${esc(fDia(ped.entregaHasta))}</div><p class="small muted" style="margin:6px 0 0">45 a 60 días desde que recibimos el formato${ped.fechaFormato?` (${esc(fDiaC(ped.fechaFormato))})`:''}.</p>`
+      : `<p class="muted" style="margin:0">El plazo de 45 a 60 días corre desde que recibimos el formato.</p>`}</div>
+  <div class="card win"><h3>Formato y tallaje</h3><dl class="kv">
+    <dt>Formato</dt><dd>${fmt ? `<span class="tag ${TAG_FORMATO[fmt]||''}">${esc(fmt)}</span>` : '<span class="muted">Sin dato</span>'}</dd>
+    ${ped.fechaFormato ? `<dt>Recibido el</dt><dd>${esc(fDiaC(ped.fechaFormato))}</dd>` : ''}
+    <dt>Tallaje</dt><dd>${t.estado ? `<span class="tag ${TAG_TALLAJE[t.estado]||''}">${esc(t.estado === 'No' ? 'Sin préstamo' : t.estado)}</span>` : '<span class="muted">Sin dato</span>'}</dd>
+    ${devolver ? `<dt>Devolver antes del</dt><dd>${atrasoT?'<span class="tag atr">Atrasado</span> ':''}${esc(fDiaC(devolver))}</dd>` : ''}
+    ${t.fechaDevolucion ? `<dt>Devuelto el</dt><dd>${esc(fDiaC(t.fechaDevolucion))}</dd>` : ''}</dl>
+    ${!admin && fmt !== 'Recibido' ? `<div style="margin-top:14px"><button class="btn sec2 full sm" data-a="nav" data-v="archivos">${I('subir')} Subir el formato</button></div>` : ''}</div>
+  <div class="card win c-azu"><div class="row"><h3 style="flex:1;margin:0">Pagos del curso</h3>${ped.estadoPago?`<span class="tag ${ped.saldo>0?'cur':'ok'}">${esc(ped.estadoPago)}</span>`:''}</div>
+    ${ped.total > 0 ? `<div class="row top-a" style="margin-top:12px"><div style="flex:1"><div class="tiny">Abonado</div><div class="num">${plata(ped.abonado||0)}</div></div><div style="text-align:right"><div class="tiny">Saldo</div><div class="num">${plata(ped.saldo)}</div></div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="tiny">Total del pedido: ${plata(ped.total)} (IVA incluido) · ${pct}% abonado</div>` : '<p class="muted small" style="margin:10px 0 0">Sin monto registrado todavía.</p>'}
+    ${abonos.length ? `<div style="margin-top:12px">${abonos.map(a => `<div class="abono"><span>${esc(fDiaC(a.fecha) || a.fecha || '')}</span><b>${plata(a.monto)}</b></div>`).join('')}</div>` : (ped.total > 0 ? '<p class="small muted" style="margin:10px 0 0">Aún no hay abonos registrados.</p>' : '')}</div>
+  ${ped.actualizado ? `<p class="tiny" style="text-align:center">Actualizado desde el sistema de DMS: ${esc(cuando(ped.actualizado))}</p>` : ''}`;
+}
+
+/* =========================================================
+   App del curso
+   ========================================================= */
+function viewCurso(){
+  const v = S.view;
+  if (v === 'consulta') return viewHilo(false);
+  const tabs = [['pedido','Pedido','pedido',0],['avisos','Avisos','aviso',avisosNuevos().length],['consultas','Consultas','preg',consNuevas().length],['archivos','Archivos','arch',0],['cuenta','Cuenta','cuenta',0]];
+  const nav = `<nav class="nav"><div class="nav-in">${tabs.map(([id,l,ic,n]) => `<button class="${v===id?'on':''}" data-a="nav" data-v="${id}">${I(ic)}${l}${n?`<span class="bdg">${n}</span>`:''}</button>`).join('')}</div></nav>`;
+  const body = v === 'avisos' ? cAvisos() : v === 'consultas' ? consultasHTML(false) : v === 'archivos' ? archivosHTML(false) : v === 'cuenta' ? cCuenta() : cPedido();
+  return topBar(brand(S.curso ? S.curso.nombre : '') + '<div class="sp"></div>' + offChip()) + `<div class="wrap" style="padding-top:16px">${body}</div>${nav}`;
+}
+function cPedido(){
+  const nuevo = avisosNuevos()[0];
+  return `<div class="titulo"><h1>Tu pedido</h1>${RAYO_SVG}${ESTRELLA_SVG}</div><p class="muted">${esc(S.curso?.nombre||'')}${S.curso?.pedidoId?` · ${esc(S.curso.pedidoId)}`:''}</p>
+    ${nuevo ? `<div class="card tap" data-a="nav" data-v="avisos" style="background:var(--ros)"><div class="row top-a">${I('aviso')}<div style="flex:1"><b>Aviso nuevo de ${esc(CFG.nombrePila)}</b><div class="small muted clamp3">${esc(nuevo.texto)}</div></div></div></div>` : ''}
+    ${pedidoHTML(S.ped, S.curso, false)}`;
+}
+function cAvisos(){
+  const nuevos = avisosNuevos().map(a => a.id);
+  if (nuevos.length) setTimeout(() => { ls.set('dms-leidos', leidos().concat(nuevos)); }, 0);
+  return `<h1>Avisos</h1><p class="muted">Lo que ${esc(CFG.nombrePila)} le informa a tu curso.</p>
+    ${S.avisos.length ? S.avisos.map(a => `<div class="card"><div class="row"><span class="tiny" style="flex:1">${esc(cuando(a.creado))}</span>${nuevos.includes(a.id)?'<span class="tag acc">Nuevo</span>':''}</div><div class="pre" style="margin-top:6px">${esc(a.texto)}</div></div>`).join('') : '<div class="empty">Todavía no hay avisos.</div>'}`;
+}
+function cCuenta(){
+  const y = S.yo || {};
+  return `<h1>Cuenta</h1>
+    <div class="card"><h3>${esc(S.curso?.nombre||'')}</h3><dl class="kv"><dt>Pedido</dt><dd>${esc(S.curso?.pedidoId||'Sin asignar')}</dd><dt>Encargado</dt><dd>${esc(y.nombre||'')}</dd><dt>Rol</dt><dd>${esc(y.rol||'')}</dd><dt>Teléfono</dt><dd>${esc(y.telefono||'')}</dd><dt>Correo</dt><dd>${esc(S.user.email)}</dd></dl>
+      <div style="margin-top:14px"><button class="btn ghost sm" data-a="editarDatos">Editar mis datos</button></div></div>
+    <div class="card"><p class="small muted">Para instalar la app: en iPhone, abre este link en Safari y toca Compartir → Agregar a inicio. En Android, menú del navegador → Instalar app.</p>
+      <button class="btn ghost full" data-a="salir">${I('salir')} Cerrar sesión</button></div>
+    <p class="tiny" style="text-align:center">${VERSION_APP}</p>`;
+}
+
+/* ---------- Consultas (curso y panel) ---------- */
+function consultasHTML(admin){
+  const item = c => { const nueva = admin ? c.estado === 'pendiente' : (c.ultimoRol === 'dms' && (c.ultimoMensaje||0) > (vistos()[c.id]||0));
+    return `<div class="card tap" data-a="abrirConsulta" data-v="${c.id}"><div class="row"><span class="tiny" style="flex:1">${esc(cuando(c.creado))}</span>${c.estado==='pendiente'?`<span class="tag ${admin?'acc':'cur'}">${admin?'Por responder':'Esperando respuesta'}</span>`:`<span class="tag ok">Respondida</span>`}${nueva && !admin?'<span class="dot"></span>':''}</div>
+      <div style="font-weight:800;margin-top:6px" class="clamp3">${esc(c.texto)}</div>
+      ${c.ultimoTexto ? `<div class="small muted clamp3" style="margin-top:6px">${c.ultimoRol==='dms'?esc(CFG.nombrePila):'Curso'}: ${esc(c.ultimoTexto)}</div>` : ''}</div>`; };
+  return `${admin ? '' : `<h1>Consultas</h1><p class="muted">Dudas o cambios que quieras avisarle a ${esc(CFG.nombrePila)}.</p><button class="btn full" data-a="nuevaConsulta" style="margin:6px 0 16px">${I('plus')} Nueva consulta</button>`}
+    ${S.consultas.length ? S.consultas.map(item).join('') : `<div class="empty">${admin ? 'Este curso no ha hecho consultas.' : 'Todavía no has hecho consultas.'}</div>`}`;
+}
+function viewHilo(admin){
+  const c = S.consultas.find(x => x.id === (S.hilo && S.hilo.id));
+  if (!c) return admin ? '<div class="empty">La consulta ya no existe.</div>' : backBar('Consulta','consultas') + '<div class="wrap"><div class="empty">La consulta ya no existe.</div></div>';
+  if (!admin && c.ultimoMensaje) setTimeout(() => { const v = vistos(); if ((v[c.id]||0) < c.ultimoMensaje) { v[c.id] = c.ultimoMensaje; ls.set('dms-vistos', v); } }, 0);
+  const miRol = admin ? 'dms' : 'curso';
+  const burb = (rol, quien, texto, ms) => `<div class="burb ${rol===miRol?'yo':'otro'}"><div class="q">${esc(quien)}</div><div class="t">${esc(texto)}</div><div class="h">${esc(cuando(ms))}</div></div>`;
+  const inner = `<div class="hilo">${burb('curso', c.autorNombre || 'Curso', c.texto, c.creado)}${(S.hilo.msgs||[]).map(m => burb(m.rol, m.autorNombre || (m.rol==='dms'?CFG.nombrePila:'Curso'), m.texto, m.creado)).join('')}</div>
+    <div class="composer"><textarea class="in" data-f="msg" placeholder="${admin?'Responder al curso…':'Escribe un mensaje…'}" style="min-height:60px">${esc(S.form.msg)}</textarea>
+      <div class="row" style="margin-top:8px">${admin ? `<button class="link danger" data-a="borrarConsulta" data-v="${c.id}">Eliminar</button>` : ''}<div class="sp"></div><button class="btn sm" data-a="enviarMsg">Enviar</button></div></div>`;
+  return admin ? `<button class="top-back" data-a="ptab" data-v="consultas">${I('back')} Consultas</button>${inner}` : backBar('Consulta','consultas') + `<div class="wrap">${inner}</div>`;
+}
+
+/* ---------- Archivos (curso y panel) ---------- */
+function archivosHTML(admin){
+  const tipo = S.form.tipoArch || (admin ? 'Otro' : 'Formato');
+  const item = a => `<div class="card"><div class="file"><div class="ic t-${esc(a.tipo)}">${I('arch')}</div><div style="flex:1;min-width:0"><div class="n">${esc(a.nombre)}</div>
+      <div class="small muted"><span class="tag">${esc(a.tipo)}</span> ${esc(peso(a.size||0))} · ${a.rol==='dms'?esc(CFG.empresa):'Curso'} · ${esc(cuando(a.creado))}</div></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="verArchivo" data-v="${a.id}">Abrir</button><div class="sp"></div>${admin || a.autorUid === S.user.uid ? `<button class="link danger" data-a="borrarArchivo" data-v="${a.id}">Eliminar</button>` : ''}</div></div>`;
+  return `${admin ? '' : `<h1>Archivos</h1><p class="muted">El formato del curso, logos y comprobantes de abono.</p>`}
+    <div class="card win c-ros"><h3>Subir un archivo</h3><label class="f" style="margin-top:8px">¿Qué es?</label>
+      <div class="chips">${TIPOS_ARCH.map(o => `<button class="chip${tipo===o?' on':''}" data-a="chip1" data-f="tipoArch" data-v="${o}">${o}</button>`).join('')}</div>
+      <div style="margin-top:14px"><button class="btn full" data-a="elegirArchivo" ${S.subiendo?'disabled':''}>${I('subir')} ${S.subiendo?'Subiendo…':'Elegir archivo'}</button></div>
+      <p class="tiny" style="margin:8px 0 0">PDF, imágenes, Excel o Word. Máximo ${CFG.maxMB} MB por archivo.</p></div>
+    ${S.archivos.length ? S.archivos.map(item).join('') : '<div class="empty">Todavía no hay archivos.</div>'}`;
+}
+
+/* =========================================================
+   Panel DMS
+   ========================================================= */
+function viewPanel(){
+  const q = S.buscar.trim().toLowerCase();
+  const orden = (a,b) => (b.novedad?1:0)-(a.novedad?1:0) || (b.ultimaActividad||0)-(a.ultimaActividad||0);
+  const activos = S.cursos.filter(c => c.estado !== 'cerrado'), cerrados = S.cursos.filter(c => c.estado === 'cerrado');
+  const filtra = l => l.filter(c => !q || (c.nombre||'').toLowerCase().includes(q) || (c.pedidoId||'').toLowerCase().includes(q)).sort(orden);
+  const it = c => { const p = S.pedidos[c.pedidoId];
+    return `<div class="cur-it${S.pcid===c.id?' on':''}" data-a="abrirCurso" data-v="${c.id}"><div style="flex:1;min-width:0"><div class="n">${esc(c.nombre)}</div>
+      <div class="small muted">${esc(c.pedidoId||'Sin ID de pedido')}${p && p.etapa ? ' · ' + esc(p.etapa) : ''}</div><div class="tiny">${esc(c.actividadTexto||'')}${c.ultimaActividad?' · '+esc(cuando(c.ultimaActividad)):''}</div></div>${c.novedad?'<span class="dot"></span>':''}</div>`; };
+  const side = `<div class="p-side${S.pcid?' p-hide-m':''}">
+    <div class="row"><h2 style="flex:1;margin:0">Cursos</h2><button class="btn sm" data-a="nuevoCurso">${I('plus')} Nuevo</button></div>
+    <div style="margin:12px 0"><input class="in" data-f="__buscar" value="${esc(S.buscar)}" placeholder="Buscar curso o PED-…"></div>
+    ${filtra(activos).map(it).join('') || '<div class="empty small">Sin cursos.</div>'}
+    ${cerrados.length ? `<div style="margin-top:14px"><button class="link" data-a="verCerrados">${S.verCerrados?'Ocultar':'Ver'} cursos con acceso cerrado (${cerrados.length})</button></div>${S.verCerrados ? filtra(cerrados).map(it).join('') : ''}` : ''}</div>`;
+  const c = S.cursos.find(x => x.id === S.pcid);
+  const main = `<div class="p-main${S.pcid?'':' p-hide-m'}">${c ? panelCurso(c) : panelInicio(activos)}</div>`;
+  return topBar(brand('Panel de ' + CFG.nombrePila) + '<div class="sp"></div>' + offChip() + `<button class="top-back" data-a="salir" title="Cerrar sesión">${I('salir')}</button>`, true) + `<div class="panel">${side}${main}</div>`;
+}
+function panelInicio(activos){
+  const conNov = activos.filter(c => c.novedad).length;
+  const sinFmt = activos.filter(c => { const p = S.pedidos[c.pedidoId]; return p && p.formato && p.formato !== 'Recibido'; }).length;
+  return `<div class="titulo" style="display:inline-block"><h1>Hola, ${esc(CFG.nombrePila)}</h1>${RAYO_SVG}</div><p class="muted">Elige un curso de la lista para ver su pedido, responder consultas o revisar archivos.</p>
+    <div class="stats"><div class="stat"><b>${activos.length}</b><span>Cursos con acceso</span></div><div class="stat"><b>${conNov}</b><span>Con novedades</span></div><div class="stat"><b>${sinFmt}</b><span>Sin formato recibido</span></div></div>
+    <div class="box small">El estado de cada pedido (etapa, fechas, abonos) llega desde la planilla y aquí no se edita. Si algo está mal, se corrige en PEDIDOS o COBROS.</div>`;
+}
+function panelCurso(c){
+  const t = S.ptab, pend = S.consultas.filter(x => x.estado === 'pendiente').length;
+  const tabs = [['pedido','Pedido'],['consultas','Consultas' + (pend?` (${pend})`:'')],['avisos','Avisos'],['archivos','Archivos' + (S.archivos.length?` (${S.archivos.length})`:'')],['ficha','Ficha']];
+  const body = t === 'consulta' ? viewHilo(true) : t === 'consultas' ? consultasHTML(true) : t === 'avisos' ? pAvisos() : t === 'archivos' ? archivosHTML(true) : t === 'ficha' ? pFicha(c) : pedidoHTML(S.pedidos[c.pedidoId], c, true);
+  return `<button class="top-back p-only-m" data-a="abrirCurso" data-v="">${I('back')} Cursos</button>
+    <div class="row"><h1 style="flex:1">${esc(c.nombre)}</h1>${c.estado==='cerrado'?'<span class="tag">Acceso cerrado</span>':''}</div>
+    <p class="muted">${esc(c.pedidoId||'Sin ID de pedido')}</p>
+    <div class="ptabs">${tabs.map(([id,l]) => `<button class="${(t===id || (t==='consulta'&&id==='consultas'))?'on':''}" data-a="ptab" data-v="${id}">${l}</button>`).join('')}</div>${body}`;
+}
+function pAvisos(){
+  return `<div class="card"><h3>Nuevo aviso para el curso</h3><textarea class="in" data-f="aviso" placeholder="Ej: Ya está listo el bordado, la próxima semana despachamos.">${esc(S.form.aviso)}</textarea>
+      <div class="row" style="margin-top:10px"><div class="sp"></div><button class="btn sm" data-a="publicarAviso">Publicar</button></div></div>
+    ${S.avisos.length ? S.avisos.map(a => `<div class="card"><div class="row"><span class="tiny" style="flex:1">${esc(cuando(a.creado))}</span><button class="link danger" data-a="borrarAviso" data-v="${a.id}">Eliminar</button></div><div class="pre" style="margin-top:6px">${esc(a.texto)}</div></div>`).join('') : '<div class="empty">Sin avisos publicados.</div>'}`;
+}
+function pFicha(c){
+  const e = S.encs[0], cerrado = c.estado === 'cerrado', vigente = c.codigo && Date.now() < (c.codigoExpira||0);
+  return `<div class="card"><h3>Encargado del curso</h3>${e ? `<dl class="kv"><dt>Nombre</dt><dd>${esc(e.nombre||'Sin completar')}</dd><dt>Rol</dt><dd>${esc(e.rol||'')}</dd><dt>Teléfono</dt><dd>${esc(e.telefono||'')}</dd><dt>Correo</dt><dd>${esc(e.correo||'')}</dd></dl>` : '<p class="muted" style="margin:0">Todavía nadie crea la cuenta de este curso.</p>'}</div>
+    <div class="card"><h3>Pedido en la planilla</h3><p class="small muted">Es el ID de la hoja PEDIDOS. Con él la app sabe qué estado mostrarle a este curso.</p>
+      <div class="row"><input class="in" data-f="pedidoId" value="${esc(S.form.pedidoId ?? c.pedidoId ?? '')}" placeholder="PED-2026-001" style="text-transform:uppercase"><button class="btn sm" data-a="guardarPedidoId">Guardar</button></div></div>
+    ${cerrado ? `<div class="card"><h3>Acceso cerrado</h3><p class="small muted">${esc(c.motivoCierre||'')}${c.cerradoEn?' · '+esc(cuando(c.cerradoEn)):''}</p><button class="btn sec2 sm" data-a="reactivar">Reactivar acceso</button></div>`
+    : `<div class="card"><h3>Código de invitación</h3>
+      ${e ? `<p class="small muted">El curso ya tiene su cuenta. Si cambia el encargado, genera un código nuevo: la cuenta anterior pierde el acceso.</p><button class="btn ghost sm" data-a="cambiarEncargado">Cambiar encargado</button>`
+        : vigente ? `<div class="code">${esc(c.codigo)}</div><p class="tiny" style="margin:8px 0">Sirve para crear una sola cuenta. Vence el ${esc(new Date(c.codigoExpira).toLocaleDateString('es-CL',{day:'numeric',month:'long'}))}.</p>
+          <div class="row"><button class="btn sm" data-a="wspInv">${I('wsp')} WhatsApp</button><button class="btn ghost sm" data-a="copiarInv">${I('copiar')} Copiar mensaje</button></div>`
+        : `<p class="small muted">El código venció o no existe.</p><button class="btn sm" data-a="nuevoCodigo">Generar código</button>`}</div>
+    <div class="card"><h3>Cerrar acceso</h3><p class="small muted">Para cuando el pedido está entregado y pagado. El curso deja de ver la app; tú sigues viendo todo.</p>
+      <input class="in" data-f="motivo" value="${esc(S.form.motivo)}" placeholder="Motivo (lo ves solo tú)"><div style="margin-top:10px"><button class="btn ghost sm danger" data-a="cerrarAcceso">Cerrar acceso</button></div></div>`}
+    <div class="card"><h3>Eliminar curso</h3><p class="small muted">Borra de la app las consultas, avisos y archivos de este curso. No toca la planilla. No se puede deshacer.</p>
+      <div class="row"><input class="in" data-f="confirmar" value="${esc(S.form.confirmar)}" placeholder="Escribe ELIMINAR"><button class="btn ghost sm danger" data-a="eliminarCurso">Eliminar</button></div></div>`;
+}
+function msgInvitacion(c){ return `Hola, te escribo de ${CFG.empresa}. Para seguir el pedido de ${c.nombre} entra a ${APP_URL} , toca "Tengo un código" y escribe: ${c.codigo}. El código sirve para crear una sola cuenta, la del encargado del curso.`; }
+
+/* ---------- Modales ---------- */
+function viewModal(){
+  const m = S.modal; let h = '';
+  if (m === 'consulta') h = `<h2>Nueva consulta</h2>${inp('consulta','¿Qué quieres preguntar o avisar?',{area:1, ph:'Ej: necesitamos cambiar una talla.'})}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="cerrarModal">Cancelar</button><div class="sp"></div><button class="btn" data-a="enviarConsulta">Enviar</button></div>`;
+  else if (m === 'curso') h = `<h2>Nuevo curso</h2>${inp('ncNombre','Colegio y curso',{ph:'Igual que en la hoja PEDIDOS'})}${inp('ncPedido','ID del pedido',{ph:'PED-2026-001', help:'El de la hoja PEDIDOS. Se puede agregar después.', opt:1})}
+    ${S.authErr?`<div class="err">${esc(S.authErr)}</div>`:''}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="cerrarModal">Cancelar</button><div class="sp"></div><button class="btn" data-a="crearCurso">Crear y generar código</button></div>`;
+  else if (m === 'datos') h = `<h2>Mis datos</h2>${encForm()}<div class="row" style="margin-top:16px"><button class="btn ghost" data-a="cerrarModal">Cancelar</button><div class="sp"></div><button class="btn" data-a="guardarDatos">Guardar</button></div>`;
+  return `<div class="modal-bg" data-a="cerrarModalBg"><div class="modal win c-men">${h}</div></div>`;
+}
+
+/* =========================================================
+   Acciones
+   ========================================================= */
+function go(view){ S.view = view; history.pushState({v:view}, ''); render(true); window.scrollTo(0,0); }
+window.addEventListener('popstate', e => {
+  if (S.modal){ S.modal = null; render(true); return; }
+  if (S.role === 'admin'){ if (S.ptab === 'consulta') { cerrarHilo(); S.ptab = 'consultas'; render(true); } else if (S.pcid && innerWidth < 900) abrirCursoPanel(null); return; }
+  cerrarHilo(); S.view = (e.state && e.state.v) || 'pedido'; if (S.view === 'consulta') S.view = 'consultas'; render(true);
+});
+async function copiar(txt){ try { await navigator.clipboard.writeText(txt); toast('Copiado'); } catch(e){ prompt('Copia este texto:', txt); } }
+const normCodigo = s => (s||'').trim().toUpperCase().replace(/\s/g,'');
+const cursoSel = () => S.cursos.find(x => x.id === S.pcid);
+async function nuevoCodigoPara(c){
+  const code = genCode(), expira = Date.now() + CFG.diasInvitacion * DIA;
+  const ops = [{op:'set', path:'invitaciones/' + code, data:{cursoId:c.id, nombreCurso:c.nombre, activa:true, usada:false, expira, creada:Date.now()}},
+               {op:'update', path:'cursos/' + c.id, data:{codigo:code, codigoExpira:expira}}];
+  if (c.codigo) ops.push({op:'update', path:'invitaciones/' + c.codigo, data:{activa:false}});
+  await api.batch(ops);
+}
+async function bloquearMiembros(cid, bloquear){
+  const ms = await api.query('miembros', 'cursoId', cid);
+  return ms.map(m => ({op:'update', path:'miembros/' + m.id, data:{bloqueado:bloquear, bloqueadoEn:bloquear ? Date.now() : 0}}));
+}
+
+const A = {
+  /* ingreso */
+  authTab(v){ S.authTab = v; S.authErr = ''; render(true); },
+  async login(){
+    const e = (S.form.email||'').trim(), p = S.form.pass||'';
+    if (!e || !p) { S.authErr = 'Escribe tu correo y contraseña.'; return render(true); }
+    S.authBusy = true; S.authErr = ''; render(true);
+    try { await api.signIn(e, p); S.form = {}; } catch(err){ S.authErr = errMsg(err); }
+    S.authBusy = false; render(true);
+  },
+  async olvide(){
+    const e = (S.form.email||'').trim(); if (!e) { S.authErr = 'Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".'; return render(true); }
+    try { await api.reset(e); toast(DEMO ? 'En la demo no se envían correos.' : 'Te enviamos un correo para crear una nueva contraseña.', 4000); } catch(err){ S.authErr = errMsg(err); render(true); }
+  },
+  async validarCodigo(){
+    const c = normCodigo(S.form.codigo);
+    if (c.length < 6) { S.authErr = 'Revisa el código.'; return render(true); }
+    S.authBusy = true; S.authErr = ''; render(true);
+    try {
+      const inv = await api.get('invitaciones/' + c);
+      if (!inv || !inv.activa) S.authErr = 'Ese código no existe o fue desactivado.';
+      else if (inv.usada) S.authErr = `Ese código ya se usó. Si ya creaste tu cuenta, entra por "Ingresar". Si cambió el encargado, pídele uno nuevo a ${CFG.nombrePila}.`;
+      else if (Date.now() > inv.expira) S.authErr = `Ese código venció. Pídele uno nuevo a ${CFG.nombrePila}.`;
+      else S.join = {codigo:c, nombreCurso:inv.nombreCurso, cursoId:inv.cursoId};
+    } catch(err){ S.authErr = errMsg(err); }
+    S.authBusy = false; render(true);
+  },
+  cambiarCodigo(){ S.join = null; render(true); },
+  async registrar(){
+    const e = (S.form.email||'').trim(), p = S.form.pass||'';
+    if (!e || !p) { S.authErr = 'Completa correo y contraseña.'; return render(true); }
+    if (p !== S.form.pass2) { S.authErr = 'Las contraseñas no coinciden.'; return render(true); }
+    S.authBusy = true; S.authErr = ''; render(true);
+    sessionStorage.setItem('dms-codigo', S.join.codigo);
+    try { await api.signUp(e, p); S.join = null; S.form = {}; }
+    catch(err){ sessionStorage.removeItem('dms-codigo'); S.authErr = errMsg(err); }
+    S.authBusy = false; render(true);
+  },
+  async unirConCodigo(){
+    const c = normCodigo(S.form.codigo); S.authErr = '';
+    if (c.length < 6) { S.authErr = 'Revisa el código.'; return render(true); }
+    sessionStorage.setItem('dms-codigo', c); S.form = {};
+    await afterAuth(S.user);
+    if (S.role === 'sincurso' && !S.authErr) { S.authErr = 'Ese código no existe, venció o fue desactivado.'; render(true); }
+  },
+  async salir(){ S.form = {}; S.modal = null; S.authErr = ''; S.join = null; S.authTab = 'login'; await api.signOut(); },
+  demoComo(uid){ S.form = {}; api.entrarComo(uid); },
+  demoReset(){ api.reiniciar(); },
+  demoCodigo(){ S.authTab = 'codigo'; S.form = {codigo:'DEMO2026'}; S.authErr = ''; render(true); },
+
+  /* navegación */
+  nav(v){ cerrarHilo(); S.form = {}; go(v); },
+  back(v){ cerrarHilo(); S.form = {}; S.view = v || 'pedido'; render(true); },
+  chip1(v, t){ S.form[t.dataset.f] = v; render(true); },
+  cerrarModal(){ S.modal = null; S.authErr = ''; render(true); },
+  cerrarModalBg(v, t, e){ if (e.target === t) A.cerrarModal(); },
+
+  /* primera vez y datos del encargado */
+  aceptar(){ if (!S.form.acepto) return; w(api.set('cursos/' + S.cid + '/encargado/' + S.user.uid, {acepto:Date.now(), correo:S.user.email}, true)); S.form = {}; },
+  editarDatos(){ S.form = {nombre:S.yo?.nombre||'', rol:S.yo?.rol||'', telefono:S.yo?.telefono||''}; S.modal = 'datos'; render(true); },
+  guardarDatos(){
+    const nombre = (S.form.nombre||'').trim(), telefono = (S.form.telefono||'').trim();
+    if (!nombre) return toast('Escribe tu nombre.');
+    if (!S.form.rol) return toast('Elige qué eres en el curso.');
+    if (!telefono) return toast('Escribe un teléfono de contacto.');
+    const primera = !S.yo || !S.yo.nombre;
+    w(api.set('cursos/' + S.cid + '/encargado/' + S.user.uid, {nombre, rol:S.form.rol, telefono, correo:S.user.email, actualizado:Date.now()}, true), primera ? '' : 'Guardado');
+    if (primera) marcarActividad('El encargado creó su cuenta');
+    S.form = {}; S.modal = null; render(true);
+  },
+
+  /* consultas */
+  nuevaConsulta(){ S.form = {}; S.modal = 'consulta'; render(true); },
+  enviarConsulta(){
+    const texto = (S.form.consulta||'').trim(); if (!texto) return toast('Escribe tu consulta.');
+    w(api.set('cursos/' + S.cid + '/consultas/' + api.newId(), {texto, estado:'pendiente', autorUid:S.user.uid, autorNombre:miNombre(), creado:Date.now()}), 'Consulta enviada');
+    marcarActividad('Hizo una consulta'); S.form = {}; S.modal = null; render(true);
+  },
+  abrirConsulta(id){ abrirHilo(id); S.form = {}; if (S.role === 'admin') { S.ptab = 'consulta'; history.pushState({}, ''); render(true); } else go('consulta'); },
+  enviarMsg(){
+    const texto = (S.form.msg||'').trim(), id = S.hilo && S.hilo.id; if (!texto || !id) return;
+    const c = S.consultas.find(x => x.id === id), admin = S.role === 'admin', now = Date.now(), base = cursoBase() + '/consultas/' + id;
+    w(api.batch([
+      {op:'set', path:base + '/mensajes/' + api.newId(), data:{texto, rol:admin?'dms':'curso', autorUid:S.user.uid, autorNombre:miNombre(), creado:now}},
+      {op:'update', path:base, data:{estado:admin?'respondida':'pendiente', nMensajes:((c && c.nMensajes)||0)+1, ultimoMensaje:now, ultimoTexto:texto.slice(0,200), ultimoRol:admin?'dms':'curso'}}
+    ]));
+    if (!admin) marcarActividad('Respondió en una consulta');
+    S.form.msg = ''; render(true);
+  },
+  async borrarConsulta(id){
+    if (!confirm('¿Eliminar esta consulta y sus mensajes?')) return;
+    const base = cursoBase() + '/consultas/' + id, ms = await api.list(base + '/mensajes');
+    cerrarHilo(); S.ptab = 'consultas';
+    w(api.batch(ms.map(m => ({op:'delete', path:base + '/mensajes/' + m.id})).concat([{op:'delete', path:base}])), 'Eliminada'); render(true);
+  },
+
+  /* archivos */
+  elegirArchivo(){ const i = $('#fileIn'); i.value = ''; i.click(); },
+  async verArchivo(id){
+    const a = S.archivos.find(x => x.id === id); if (!a) return;
+    const win = window.open('', '_blank');   // se abre antes de pedir el link para que el navegador no lo bloquee
+    try {
+      const url = await api.fileUrl(a.path);
+      if (!url) { if (win) win.close(); return toast('En la demo solo se guardan archivos de hasta 300 KB.', 4000); }
+      if (win) win.location = url; else location.href = url;
+    } catch(e){ if (win) win.close(); console.error(e); toast(errMsg(e), 4000); }
+  },
+  async borrarArchivo(id){
+    const a = S.archivos.find(x => x.id === id); if (!a || !confirm('¿Eliminar "' + a.nombre + '"?')) return;
+    await api.delFile(a.path); w(api.del(cursoBase() + '/archivos/' + id), 'Eliminado');
+  },
+
+  /* panel */
+  abrirCurso(id){ if (id) history.pushState({}, ''); abrirCursoPanel(id || null); },
+  ptab(v){ cerrarHilo(); S.ptab = v; const c = cursoSel(); S.form = v === 'ficha' && c ? {pedidoId:c.pedidoId||''} : {}; render(true); },
+  verCerrados(){ S.verCerrados = !S.verCerrados; render(true); },
+  nuevoCurso(){ S.form = {}; S.authErr = ''; S.modal = 'curso'; render(true); },
+  async crearCurso(){
+    const nombre = (S.form.ncNombre||'').trim(), pid = (S.form.ncPedido||'').trim().toUpperCase();
+    if (!nombre) { S.authErr = 'Escribe el colegio y curso.'; return render(true); }
+    if (pid && !PED_RE.test(pid)) { S.authErr = 'El ID debe tener la forma PED-año-número, por ejemplo PED-2026-001.'; return render(true); }
+    if (pid && S.cursos.some(c => c.pedidoId === pid)) { S.authErr = 'Ya hay un curso con ese ID de pedido.'; return render(true); }
+    const id = api.newId(), code = genCode(), expira = Date.now() + CFG.diasInvitacion * DIA, now = Date.now();
+    try {
+      await api.batch([
+        {op:'set', path:'cursos/' + id, data:{nombre, pedidoId:pid, creada:now, codigo:code, codigoExpira:expira, ultimaActividad:now, actividadTexto:'Curso creado'}},
+        {op:'set', path:'invitaciones/' + code, data:{cursoId:id, nombreCurso:nombre, activa:true, usada:false, expira, creada:now}}
+      ]);
+      S.modal = null; S.authErr = ''; abrirCursoPanel(id); S.ptab = 'ficha'; S.form = {pedidoId:pid}; render(true);
+    } catch(e){ console.error(e); S.authErr = errMsg(e); render(true); }
+  },
+  guardarPedidoId(){
+    const c = cursoSel(), pid = (S.form.pedidoId||'').trim().toUpperCase();
+    if (pid && !PED_RE.test(pid)) return toast('Debe tener la forma PED-año-número.', 4000);
+    if (pid && S.cursos.some(x => x.id !== c.id && x.pedidoId === pid)) return toast('Ya hay otro curso con ese ID.', 4000);
+    w(api.update('cursos/' + c.id, {pedidoId:pid}), 'Guardado');
+  },
+  wspInv(){ window.open('https://wa.me/?text=' + encodeURIComponent(msgInvitacion(cursoSel())), '_blank'); },
+  copiarInv(){ copiar(msgInvitacion(cursoSel())); },
+  nuevoCodigo(){ w(nuevoCodigoPara(cursoSel()), 'Código generado'); },
+  async cambiarEncargado(){
+    const c = cursoSel(); if (!confirm('La cuenta actual de este curso va a perder el acceso y se genera un código nuevo. ¿Seguir?')) return;
+    try {
+      const ops = await bloquearMiembros(c.id, true);
+      S.encs.forEach(e => ops.push({op:'delete', path:'cursos/' + c.id + '/encargado/' + e.id}));
+      if (ops.length) await api.batch(ops);
+      await nuevoCodigoPara(c); toast('Listo. Envía el código nuevo.');
+    } catch(e){ console.error(e); toast(errMsg(e), 4000); }
+  },
+  async cerrarAcceso(){
+    const c = cursoSel(); if (!confirm('¿Cerrar el acceso de ' + c.nombre + '?')) return;
+    try {
+      const ops = await bloquearMiembros(c.id, true);
+      ops.push({op:'update', path:'cursos/' + c.id, data:{estado:'cerrado', cerradoEn:Date.now(), motivoCierre:(S.form.motivo||'').trim(), codigo:'', codigoExpira:0, ultimaActividad:Date.now(), actividadTexto:'Acceso cerrado', novedad:false}});
+      if (c.codigo) ops.push({op:'update', path:'invitaciones/' + c.codigo, data:{activa:false}});
+      await api.batch(ops); S.form = {}; toast('Acceso cerrado');
+    } catch(e){ console.error(e); toast(errMsg(e), 4000); }
+  },
+  async reactivar(){
+    const c = cursoSel();
+    try {
+      const ops = await bloquearMiembros(c.id, false);
+      ops.push({op:'update', path:'cursos/' + c.id, data:{estado:'', cerradoEn:0, motivoCierre:'', ultimaActividad:Date.now(), actividadTexto:'Acceso reactivado'}});
+      await api.batch(ops); toast('Acceso reactivado');
+    } catch(e){ console.error(e); toast(errMsg(e), 4000); }
+  },
+  publicarAviso(){
+    const texto = (S.form.aviso||'').trim(); if (!texto) return toast('Escribe el aviso.');
+    w(api.set('cursos/' + S.pcid + '/avisos/' + api.newId(), {texto, creado:Date.now(), autorNombre:CFG.nombrePila}), 'Aviso publicado');
+    S.form.aviso = ''; render(true);
+  },
+  borrarAviso(id){ if (confirm('¿Eliminar este aviso?')) w(api.del('cursos/' + S.pcid + '/avisos/' + id), 'Eliminado'); },
+  async eliminarCurso(){
+    const c = cursoSel(); if ((S.form.confirmar||'').trim() !== 'ELIMINAR') return toast('Escribe ELIMINAR para confirmar.', 4000);
+    try {
+      const C = 'cursos/' + c.id, paths = [];
+      const cortar = await bloquearMiembros(c.id, true); if (cortar.length) await api.batch(cortar);   // primero se corta el acceso
+      for (const a of await api.list(C + '/archivos')) { await api.delFile(a.path); paths.push(C + '/archivos/' + a.id); }
+      for (const q of await api.list(C + '/consultas')) { (await api.list(C + '/consultas/' + q.id + '/mensajes')).forEach(m => paths.push(C + '/consultas/' + q.id + '/mensajes/' + m.id)); paths.push(C + '/consultas/' + q.id); }
+      (await api.list(C + '/avisos')).forEach(a => paths.push(C + '/avisos/' + a.id));
+      (await api.list(C + '/encargado')).forEach(e => paths.push(C + '/encargado/' + e.id));
+      (await api.query('invitaciones', 'cursoId', c.id)).forEach(i => paths.push('invitaciones/' + i.id));
+      (await api.query('miembros', 'cursoId', c.id)).forEach(m => paths.push('miembros/' + m.id));
+      paths.push(C);
+      abrirCursoPanel(null);
+      for (let i = 0; i < paths.length; i += 400) await api.batch(paths.slice(i, i + 400).map(path => ({op:'delete', path})));
+      toast('Curso eliminado');
+    } catch(e){ console.error(e); toast(errMsg(e), 4000); }
+  }
+};
+
+/* ---------- Subida de archivos ---------- */
+$('#fileIn').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const ext = (file.name.split('.').pop()||'').toLowerCase(), admin = S.role === 'admin';
+  if (!EXT_OK.includes(ext)) return toast('Ese tipo de archivo no se puede subir. Usa PDF, imagen, Excel o Word.', 5000);
+  if (file.size > CFG.maxMB * 1024 * 1024) return toast('El archivo pesa ' + peso(file.size) + '. El máximo es ' + CFG.maxMB + ' MB.', 5000);
+  if (!S.online && !DEMO) return toast('Sin conexión. Los archivos se suben con internet.', 4000);
+  const cid = admin ? S.pcid : S.cid, id = api.newId(), nombre = file.name.replace(/[^\w.\-() áéíóúñÁÉÍÓÚÑ]/g,'_').slice(0,120);
+  const path = 'cursos/' + cid + '/' + id + '-' + nombre, tipo = S.form.tipoArch || (admin ? 'Otro' : 'Formato');
+  S.subiendo = true; render(true);
+  try {
+    await api.upload(path, file);
+    await api.set('cursos/' + cid + '/archivos/' + id, {nombre, tipo, size:file.size, mime:file.type||'', path, rol:admin?'dms':'curso', autorUid:S.user.uid, autorNombre:miNombre(), creado:Date.now()});
+    if (!admin) marcarActividad('Subió un archivo: ' + tipo);
+    toast('Archivo subido');
+  } catch(err){ console.error(err); toast(errMsg(err), 4000); }
+  S.subiendo = false; render(true);
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.tagName === 'INPUT' || t.tagName === 'A') return;
+  e.preventDefault();
+  const fn = A[t.dataset.a]; if (fn) fn(t.dataset.v, t, e);
+});
+document.addEventListener('input', e => {
+  const t = e.target, f = t.dataset && t.dataset.f; if (!f) return;
+  if (f === '__buscar') { S.buscar = t.value; const pos = t.selectionStart; render(true); const n = document.querySelector('[data-f="__buscar"]'); if (n) { n.focus(); n.setSelectionRange(pos,pos); } return; }
+  S.form[f] = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.type === 'checkbox') render(true);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !S.user) { e.preventDefault(); S.authTab === 'login' ? A.login() : S.join ? A.registrar() : A.validarCodigo(); }
+  if (e.key === 'Escape' && S.modal) A.cerrarModal();
+});
+window.addEventListener('online', () => { S.online = true; render(); });
+window.addEventListener('offline', () => { S.online = false; render(); });
+
+history.replaceState({v:'pedido'}, '');
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const habiaSW = !!navigator.serviceWorker.controller; let recargado = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaSW && !recargado && !isTyping()) { recargado = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
+start();
+</script>
+</body>
+</html>

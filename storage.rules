@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Reglas de los archivos (Firebase Storage) de la app de DMS Confecciones.
+// Cada archivo queda en cursos/{cursoId}/{id}-{nombre}.
+// Lo leen y suben DMS y el encargado de ese curso; máximo 10 MB; solo PDF, imágenes, Excel y Word.
+// Usan los mismos documentos de Firestore (admins, miembros) que firestore.rules.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    function isMember(cid) {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/miembros/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/miembros/$(request.auth.uid)).data.cursoId == cid
+        && firestore.get(/databases/(default)/documents/miembros/$(request.auth.uid)).data.get('bloqueado', false) != true;
+    }
+
+    match /cursos/{cid}/{archivo} {
+      allow read: if isAdmin() || isMember(cid);
+      allow create: if (isAdmin() || isMember(cid))
+        && request.resource.size < 10 * 1024 * 1024
+        && archivo.lower().matches('.*[.](pdf|jpg|jpeg|png|webp|heic|xlsx|xls|csv|docx|doc)');
+      allow update: if false;
+      allow delete: if isAdmin() || isMember(cid);
+    }
+  }
+}

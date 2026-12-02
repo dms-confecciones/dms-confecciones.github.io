@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// Reglas de seguridad de la app de DMS Confecciones.
+// - DMS (documento en /admins/{uid}) ve y administra todo.
+// - Cada encargado ve solo el curso al que lo invitaron.
+// - Nadie entra a un curso sin un código vigente, y el código sirve para UNA sola cuenta.
+// - Si DMS cierra el acceso (miembros/{uid}.bloqueado == true), esa cuenta ya no lee ni escribe nada.
+// - El estado del pedido (/pedidos y /config) lo escribe solo el script de la planilla,
+//   con una cuenta de servicio que no pasa por estas reglas. Desde la app nadie lo edita.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function miembro() {
+      return get(/databases/$(database)/documents/miembros/$(request.auth.uid)).data;
+    }
+    function activeMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/miembros/$(request.auth.uid))
+        && miembro().get('bloqueado', false) != true;
+    }
+    function isMember(cid) { return activeMember() && miembro().cursoId == cid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Cuentas de DMS (Carla, Jacob, Pablo): se crean a mano desde la consola de Firebase.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Lista de etapas de producción: la escribe la planilla.
+    match /config/{id} {
+      allow read: if isAdmin() || activeMember();
+      allow write: if false;
+    }
+
+    // Códigos de invitación. Se consultan sabiendo el código exacto (8 caracteres al azar).
+    // Quien lo usa lo marca como usado en la misma operación en que crea su vínculo.
+    match /invitaciones/{code} {
+      allow get: if true;
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn()
+            && changed().hasOnly(['usada'])
+            && request.resource.data.usada == true
+            && resource.data.get('usada', false) != true
+            && getAfter(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.codigo == code);
+    }
+
+    // Vínculo cuenta -> curso. Se crea una sola vez, con un código vigente y sin usar.
+    match /miembros/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cursoId', 'codigo', 'creado'])
+        && get(/databases/$(database)/documents/invitaciones/$(request.resource.data.codigo)).data.cursoId == request.resource.data.cursoId
+        && get(/databases/$(database)/documents/invitaciones/$(request.resource.data.codigo)).data.activa == true
+        && get(/databases/$(database)/documents/invitaciones/$(request.resource.data.codigo)).data.get('usada', false) != true
+        && request.time.toMillis() < get(/databases/$(database)/documents/invitaciones/$(request.resource.data.codigo)).data.expira
+        && getAfter(/databases/$(database)/documents/invitaciones/$(request.resource.data.codigo)).data.usada == true;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bloqueado', 'bloqueadoEn']);
+      allow delete: if isAdmin();
+    }
+
+    // Estado del pedido, por ID de la planilla (PED-año-número). Solo lectura desde la app.
+    match /pedidos/{pid} {
+      allow read: if isAdmin()
+        || (activeMember()
+            && get(/databases/$(database)/documents/cursos/$(miembro().cursoId)).data.pedidoId == pid);
+      allow write: if false;
+    }
+
+    match /cursos/{cid} {
+      allow read: if isAdmin() || isMember(cid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isMember(cid) && changed().hasOnly(['ultimaActividad', 'actividadTexto', 'novedad']));
+
+      // Datos del encargado: los edita solo su dueño.
+      match /encargado/{uid} {
+        allow read: if isAdmin() || isMember(cid);
+        allow create, update: if isMember(cid) && request.auth.uid == uid;
+        allow delete: if isAdmin();
+      }
+
+      // Avisos de DMS al curso.
+      match /avisos/{id} {
+        allow read: if isAdmin() || isMember(cid);
+        allow write: if isAdmin();
+      }
+
+      // Consultas del curso. El curso las crea; al escribir de nuevo quedan otra vez pendientes.
+      match /consultas/{id} {
+        allow read: if isAdmin() || isMember(cid);
+        allow create: if isMember(cid) && request.resource.data.autorUid == request.auth.uid
+          && request.resource.data.estado == 'pendiente';
+        allow update: if isAdmin()
+          || (isMember(cid)
+              && changed().hasOnly(['estado', 'nMensajes', 'ultimoMensaje', 'ultimoTexto', 'ultimoRol'])
+              && request.resource.data.estado == 'pendiente');
+        allow delete: if isAdmin();
+
+        match /mensajes/{mid} {
+          allow read: if isAdmin() || isMember(cid);
+          allow create: if (isMember(cid) && request.resource.data.autorUid == request.auth.uid && request.resource.data.rol == 'curso')
+            || (isAdmin() && request.resource.data.rol == 'dms');
+          allow update: if false;
+          allow delete: if isAdmin();
+        }
+      }
+
+      // Ficha de cada archivo subido (el archivo mismo vive en Storage: ver storage.rules).
+      match /archivos/{id} {
+        allow read: if isAdmin() || isMember(cid);
+        allow create: if (isAdmin() && request.resource.data.rol == 'dms')
+          || (isMember(cid) && request.resource.data.autorUid == request.auth.uid && request.resource.data.rol == 'curso');
+        allow update: if false;
+        allow delete: if isAdmin() || (isMember(cid) && resource.data.autorUid == request.auth.uid);
+      }
+    }
+  }
+}
